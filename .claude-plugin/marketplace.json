@@ -1,0 +1,30 @@
+{
+  "name": "social-media-ad-design-skill",
+  "owner": {
+    "name": "Devilkil",
+    "url": "https://github.com/Devilkil"
+  },
+  "metadata": {
+    "description": "Social Media Ad Design Skill for Claude Code"
+  },
+  "plugins": [
+    {
+      "name": "social-media-ad-design",
+      "source": "./",
+      "description": "Agency-level social media ad design and creative direction: research, original ideas, finished ads and automatic design checks.",
+      "category": "design",
+      "keywords": [
+        "ad-design",
+        "social-media",
+        "advertising",
+        "creative-direction",
+        "art-direction",
+        "graphic-design",
+        "instagram",
+        "figma",
+        "photoshop",
+        "agent-skill"
+      ]
+    }
+  ]
+}

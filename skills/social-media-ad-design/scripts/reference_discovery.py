@@ -34,7 +34,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, eprint, fetch, fetch_json, normalize_url, write_jsonl  # noqa: E402
+from _common import USER_DIR, cli, eprint, fetch, fetch_json, normalize_url, write_jsonl  # noqa: E402
 
 FEEDS = {
     "behance-featured": "https://www.behance.net/feeds/projects",
@@ -47,7 +47,7 @@ FEEDS = {
     "designboom": "https://www.designboom.com/feed/",
     "creative-bloq": "https://www.creativebloq.com/feeds/all",
 }
-EXTRA_FEEDS_FILE = Path(__file__).resolve().parent.parent / "knowledge-base" / "feeds.json"
+EXTRA_FEEDS_FILE = USER_DIR / "feeds.json"  # optional, yours: {"name": "feed url"}
 
 NS = {"content": "http://purl.org/rss/1.0/modules/content/", "media": "http://search.yahoo.com/mrss/",
       "atom": "http://www.w3.org/2005/Atom", "dc": "http://purl.org/dc/elements/1.1/"}

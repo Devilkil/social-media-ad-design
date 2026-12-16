@@ -1,0 +1,39 @@
+{
+  "name": "social-media-ad-design",
+  "version": "1.0.0",
+  "description": "Agency-level social media ad design and creative direction: research, original ideas, finished ads and automatic design checks.",
+  "author": {
+    "name": "Devilkil",
+    "url": "https://github.com/Devilkil"
+  },
+  "homepage": "https://github.com/Devilkil/social-media-ad-design-skill",
+  "repository": "https://github.com/Devilkil/social-media-ad-design-skill",
+  "license": "MIT",
+  "keywords": [
+    "ad-design",
+    "social-media",
+    "advertising",
+    "creative-direction",
+    "art-direction",
+    "graphic-design",
+    "instagram",
+    "figma",
+    "photoshop",
+    "agent-skill"
+  ],
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "Social Media Ad Design",
+    "shortDescription": "Original social ads, from brief to finished PNG.",
+    "longDescription": "Agency-level social media ad design and creative direction: research, original ideas, finished ads and automatic design checks. Includes a searchable library of 2,900 studied ads and 21 research, design and checking scripts.",
+    "developerName": "Devilkil",
+    "category": "Design",
+    "capabilities": [],
+    "websiteURL": "https://github.com/Devilkil/social-media-ad-design-skill",
+    "defaultPrompt": [
+      "Make an Instagram ad for a small bakery. Offer: fresh sourdough every Saturday.",
+      "Give me six different campaign ideas for this brief.",
+      "Critique this ad and fix what feels generic."
+    ]
+  }
+}

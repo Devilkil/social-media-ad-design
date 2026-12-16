@@ -1,0 +1,16 @@
+name: Reference, overused idea or suggestion
+description: Help the skill learn something
+labels: [enhancement]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: What should the skill know or do?
+      description: For a reference, add the link, the original credit and why it works. Please link to images instead of uploading other people's work.
+    validations:
+      required: true
+  - type: input
+    id: category
+    attributes:
+      label: Category
+      placeholder: Coffee, real estate, Diwali

@@ -1,0 +1,20 @@
+name: Bug or wrong result
+description: A script failed, or the skill gave a poor or wrong result
+labels: [bug]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+      description: Include the prompt or command, and the error text. Remove private details.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What did you expect?
+  - type: input
+    id: setup
+    attributes:
+      label: Agent, system and Python version
+      placeholder: Claude Code, Windows 11, Python 3.12

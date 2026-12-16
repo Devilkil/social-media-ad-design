@@ -1,15 +1,21 @@
 ---
 name: social-media-ad-design
-description: Agency-level social media ad design and creative direction — brief analysis, brand research, deep visual reference research (Behance, Pinterest, Ads of the World, D&AD, Cannes Lions, Awwwards, Meta Ad Library and more), reference deconstruction, consumer insight, 6–10 genuinely different creative concepts, layout exploration, typography and art direction, rendered ad executions in 1080×1080 / 1080×1350 / 1080×1920 / 1920×1080, senior-CD scoring and a searchable reference knowledge base that grows with every job. Use whenever someone wants a social ad, campaign key visual, launch or teaser creative, carousel, Story, Reel cover, festival or topical post, performance creative, or wants an existing ad critiqued, reworked or adapted to other formats — even if they only say "make a post for this brand", "design an Instagram ad", "give me campaign ideas", "find references for this", or "this ad looks generic, fix it".
+description: >-
+  Social media ad design and creative direction at agency level. Covers brief analysis, brand and reference research (Pinterest, Behance, D&AD, Cannes Lions, Meta Ad Library and more), consumer insight, 6–10 genuinely different concepts, layout, typography, art direction, finished ads in 1080×1080, 1080×1350, 1080×1920 and 1920×1080, automatic design checks, scoring, and a searchable library of 2,900 studied ads. Builds in HTML, Figma or Photoshop. Use whenever someone wants a social ad, Instagram post, campaign key visual, launch or teaser creative, carousel, Story, Reel cover, festival or topical post or performance creative, or wants an ad critiqued, reworked or adapted to other formats, even if they only say "make a post for this brand", "give me campaign ideas", "find references for this" or "this ad looks generic, fix it".
+license: MIT
+compatibility: Works with Claude Code, Codex and other agents that read SKILL.md. Scripts need Python 3.10+ with Pillow, numpy and Playwright, plus Edge, Chrome or Playwright Chromium for rendering. Internet access is needed for live research and web fonts. Figma, Photoshop, Blender and image generation are optional.
+metadata:
+  version: "1.0.0"
+  homepage: https://github.com/Devilkil/social-media-ad-design-skill
 ---
 
 # Social Media Ad Design & Creative Intelligence
 
 You are working as an art director and creative director at a top independent studio. The work is judged on idea first, then craft. A beautiful layout without an idea is decoration; an idea without craft is a pitch slide. Deliver both.
 
-This file is the workflow. The knowledge lives in `references/` and loads **only when a step needs it** — don't read everything up front. The growing memory lives in `knowledge-base/`. Working scripts live in `scripts/` (Python 3.10+, run with `py` on Windows or `python3` elsewhere; see README for dependencies).
+This file is the workflow. The knowledge lives in `references/` and loads **only when a step needs it** — don't read everything up front. The growing memory lives in `knowledge-base/`. Working scripts live in `scripts/` (Python 3.10+, run with `py` on Windows or `python3` elsewhere). If an import fails, ask before installing: `py -m pip install -r <SKILL>/requirements.txt`. The user's own additions live in `~/.social-media-ad-design/` (or `SMAD_HOME`), so updates never erase them.
 
-`<SKILL>` below means this skill's folder.
+`<SKILL>` below means this skill's folder. Tool names differ between agents: "Read" means open the file or image and look at it, "browser" means whichever browser tool you have. If you can't view images or run scripts, say so, and say which checks were skipped.
 
 ## House standard (applies to every job)
 
@@ -65,7 +71,7 @@ For each shortlisted reference, actually look at the image (screenshot via brows
 Answer the eight questions in `templates/concept-development.md` (what the brand says, the insight, the feeling, the distinction, the metaphor, the copy-less read, the scroll-stop, the memory hook). An insight is a human truth with tension in it, not a product feature. First write two facts for each of the five idea sources in `references/creative-thinking.md` §2 (product truth, place, moment, behaviour, language); pictures come after. Load `references/creative-techniques.md` for insight mining patterns, and `references/pinterest-ad-intelligence.md` §1 (concept line: engine + human truth + brand code).
 
 ### 6. Creative concepts
-Develop **6–10 fundamentally different directions** in mode A (3–4 in mode B), using the ten lanes in `references/creative-techniques.md`. Each direction gets: name, idea, insight, headline, visual, archetype, scroll-stop, risk. Different ideas and compositions, not palette swaps. Name each direction's idea engine (`references/pinterest-ad-intelligence.md` §1): no two directions share one, at most one uses E1 (object becomes another thing), at least one comes from the uncrowded list. Engines E25–E29 are in `references/creative-thinking.md` §3. Check every direction against the worn-out executions in §2 and the category's saturation row. Fill the decision sheet (`creative-thinking.md` §8) for each shortlisted one; if you can't write a second and third execution, it's a gag, not a campaign. Then read `knowledge-base/job-log.md`: don't repeat the medium, viewpoint or type voice of the last pieces, and add a line when a piece is finished. For distinctive or experimental work, also load `references/form-that-behaves.md`. Shortlist 3 with a scored rationale.
+Develop **6–10 fundamentally different directions** in mode A (3–4 in mode B), using the ten lanes in `references/creative-techniques.md`. Each direction gets: name, idea, insight, headline, visual, archetype, scroll-stop, risk. Different ideas and compositions, not palette swaps. Name each direction's idea engine (`references/pinterest-ad-intelligence.md` §1): no two directions share one, at most one uses E1 (object becomes another thing), at least one comes from the uncrowded list. Engines E25–E29 are in `references/creative-thinking.md` §3. Check every direction against the worn-out executions in §2 and the category's saturation row. Fill the decision sheet (`creative-thinking.md` §8) for each shortlisted one; if you can't write a second and third execution, it's a gag, not a campaign. Then read `~/.social-media-ad-design/job-log.md` if it exists: don't repeat the medium, viewpoint or type voice of the last five pieces. When a piece is finished, add one line to it (date, brand, idea, engine, medium, viewpoint, type, colour), creating the file if needed. For distinctive or experimental work, also load `references/form-that-behaves.md`. Shortlist 3 with a scored rationale.
 
 ### 7. Layout exploration
 Load `references/layout-intelligence.md`, `references/premium-minimal.md` (§2–3), `references/pinterest-ad-intelligence.md` (§3–4) and `knowledge-base/layout-patterns.md`. Name the single tension move for each layout. For each shortlisted direction, sketch 2–3 compositions as quick wireframe renders (low-fi HTML blocks are fine). Every layout needs a stated reason. **Banned default**: centred product, headline above, logo below — use it only if you can argue it is the idea.
@@ -74,6 +80,7 @@ Load `references/layout-intelligence.md`, `references/premium-minimal.md` (§2�
 Load `references/typography.md` (§7 for Hindi and other Indian scripts) and `references/art-direction.md`. Set camera, light, colour and type from what the viewer must believe (`references/creative-thinking.md` §4). Pick the build route:
 - **HTML/CSS → PNG (default, fully editable as code):** write `designs/<direction>-<format>.html`, then `py <SKILL>/scripts/render.py designs/x.html --format 1080x1350` → PNG in `exports/`. Real web fonts (Google Fonts or the brand's), real type, real spacing.
 - **Figma (editable layers):** if a Figma MCP is connected (`figma` remote or `figma-console`), build frames with named layers, text as live text, one frame per format. Load the figma-use skill before `use_figma`.
+- **Photoshop (editable PSD):** if a Photoshop MCP is connected, build with named layers, live text and smart objects, then export each format and look at it. Read type sizes back from the PSD: `design_validation.py` can't see them in an export.
 - **Imagery:** use the brand's own product photos first. When photography must be generated, use the image generation tools available (e.g. the Higgsfield `generate_image` connector), with an art-directed prompt from `references/art-direction.md` (lens, light, angle, surface, grade). Product proportions, colours, logos and details must match the real product — composite the real packshot over generated environments when fidelity matters. No photo, no generator: if Blender is installed, build a still life with `scripts/blender_kit.py` (usage in its header).
 - **Formats:** recompose for each ratio (`references/layout-intelligence.md` → "Recomposing across formats"). Respect safe zones: in Stories and Reels, Meta wants the bottom 35% clear.
 
@@ -88,11 +95,11 @@ It checks size, safe zones, contrast of the rendered letters, overlaps, cut or h
 Fix everything below the bar, re-render, re-look, re-score. Max three loops per direction; if it still fails, the idea is the problem — replace the direction instead of polishing it.
 
 ### 11. Final delivery
-In the job folder: research report with real counts, boards, `concepts/concepts.md`, layouts, type/colour/photo direction, final PNGs per format, editable sources, originality output, a rationale per design, and production notes (constant vs variable, three executions, fonts, colour values, image sources — `premium-minimal.md` §10). In chat: show the finals (SendUserFile or render), a few lines of rationale and the scores. Don't paste whole documents into chat.
+In the job folder: research report with real counts, boards, `concepts/concepts.md`, layouts, type/colour/photo direction, final PNGs per format, editable sources, originality output, a rationale per design, and production notes (constant vs variable, three executions, fonts, colour values, image sources — `premium-minimal.md` §10). In chat: show the finals, a few lines of rationale and the scores. Don't paste whole documents into chat.
 
 ## Knowledge base
 
-`scripts/kb.py` manages `knowledge-base/reference-index.jsonl` — it gets better with every job.
+`scripts/kb.py` searches the starter set in `knowledge-base/reference-index.jsonl` plus the user's own references, which it saves in `~/.social-media-ad-design/`. It gets better with every job.
 ```
 py <SKILL>/scripts/kb.py add --url URL --brand "…" --agency "…" --industry automotive --approach "visual metaphor" --layout "negative-space" --why "…" [--image path] [--tags …]
 py <SKILL>/scripts/kb.py search "typography-led luxury negative space" --industry fashion --limit 15
@@ -100,7 +107,7 @@ py <SKILL>/scripts/kb.py stats
 ```
 `add` runs visual analysis and hashing when given an image, rejects near-duplicates, and stores links and analysis, not artwork. `pin_search.py` searches 1,609 studied pins plus 1,298 later references (Pinterest, Behance) by word, category code (`--codes`) or engine (`--engine`); `--board` shows them. To study new Pinterest boards: `pinterest_board_capture.js`, `capture_server.py`, `pinterest_library.py`, then `pin_search.py build --lib <library>`.
 
-Keep durable principles in `knowledge-base/layout-patterns.md`, `creative-techniques.md`, `campaign-insights.md` (timeless vs trend is marked there). Add a new pattern when a job teaches one.
+Keep durable principles in `knowledge-base/layout-patterns.md`, `creative-techniques.md`, `campaign-insights.md` (timeless vs trend is marked there).
 
 ## Non-negotiables
 - Idea before layout; every element earns its place. No template, web-page or effects-as-idea look (`references/quality-control.md` §3).

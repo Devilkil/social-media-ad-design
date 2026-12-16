@@ -1,5 +1,5 @@
 // Pinterest capture: run in the browser pane on a Pinterest search, board or pin page
-// (mcp__Claude_Browser__javascript_tool), after scrolling to load as many pins as you want.
+// (your agent's browser JavaScript tool, or the DevTools console), after scrolling to load as many pins as you want.
 // Reads only what the page already shows you. Returns JSON — save it to research/pinterest-<query>.json
 // and ingest with:  py scripts/pinterest_ingest.py research/pinterest-<query>.json --query "<query>"
 //

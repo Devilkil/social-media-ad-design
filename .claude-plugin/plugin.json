@@ -1,0 +1,24 @@
+{
+  "name": "social-media-ad-design",
+  "version": "1.0.0",
+  "description": "Agency-level social media ad design and creative direction: research, original ideas, finished ads and automatic design checks.",
+  "author": {
+    "name": "Devilkil",
+    "url": "https://github.com/Devilkil"
+  },
+  "homepage": "https://github.com/Devilkil/social-media-ad-design-skill",
+  "repository": "https://github.com/Devilkil/social-media-ad-design-skill",
+  "license": "MIT",
+  "keywords": [
+    "ad-design",
+    "social-media",
+    "advertising",
+    "creative-direction",
+    "art-direction",
+    "graphic-design",
+    "instagram",
+    "figma",
+    "photoshop",
+    "agent-skill"
+  ]
+}

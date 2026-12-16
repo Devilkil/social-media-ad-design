@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """Knowledge base: a searchable reference library that grows with every job.
 
-Storage: knowledge-base/reference-index.jsonl (one reference per line: links,
+Storage: ~/.social-media-ad-design/reference-index.jsonl for what you add (set SMAD_HOME to move it), searched
+together with the starter set in knowledge-base/ (one reference per line: links,
 credits, tags, your analysis, measured visual facts, perceptual hashes — never
 the artwork itself). Search is TF-IDF over all text fields with filters, plus
 visual similarity (perceptual hash + palette distance) for "find more like this".
@@ -36,9 +37,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import KB_DIR, _fail, cli, eprint, hamming, load_image, normalize_url, read_jsonl  # noqa: E402
+from _common import KB_DIR, USER_DIR, _fail, cli, eprint, hamming, load_image, normalize_url, read_jsonl  # noqa: E402
 
-INDEX = KB_DIR / "reference-index.jsonl"
+SHIPPED = KB_DIR / "reference-index.jsonl"  # comes with the skill, read only
+INDEX = USER_DIR / "reference-index.jsonl"  # the user's own additions, kept through updates
 FIELDS = ["url", "title", "brand", "agency", "designer", "campaign", "year", "industry", "objective", "approach",
           "layout", "typography", "palette_notes", "photography", "composition", "techniques", "observations",
           "why", "principle", "timeless_or_trend", "source", "status", "tags"]
@@ -49,9 +51,14 @@ TOK = re.compile(r"[a-z0-9]+")
 STOP = set("the a an and or of to in on for with by is it this that as at from be are was its into".split())
 
 
+def all_rows() -> list[dict]:
+    return read_jsonl(SHIPPED) + read_jsonl(INDEX)
+
+
 @contextmanager
 def locked(timeout=60):
     """One writer at a time, so parallel adds can't overwrite each other."""
+    INDEX.parent.mkdir(parents=True, exist_ok=True)
     lock = INDEX.with_suffix(".lock")
     t0 = time.time()
     while True:
@@ -172,7 +179,7 @@ def cmd_add(a):
         raise FileNotFoundError(2, "missing", str(rec["image"]))
     analyse_image(rec)
     with locked():
-        ok, msg = add_record(rec, read_jsonl(INDEX), a.force)
+        ok, msg = add_record(rec, all_rows(), a.force)
         if ok:
             append_records([rec])
     print(("added " if ok else "skipped: ") + msg)
@@ -184,7 +191,7 @@ def cmd_import(a):
         analyse_image(rec)
     added = skipped = 0
     with locked():
-        rows = read_jsonl(INDEX)
+        rows = all_rows()
         n = len(rows)
         for rec in new:
             ok, msg = add_record(rec, rows, a.force)
@@ -207,7 +214,7 @@ def passes(r, a):
 
 
 def cmd_search(a):
-    rows = [r for r in read_jsonl(INDEX) if passes(r, a)]
+    rows = [r for r in all_rows() if passes(r, a)]
     if not rows:
         print("no references match the filters")
         return
@@ -249,7 +256,7 @@ def palette_dist(p1, p2):
 
 def cmd_similar(a):
     v, h = visual_for(a.image)
-    rows = [r for r in read_jsonl(INDEX) if r.get("hashes")]
+    rows = [r for r in all_rows() if r.get("hashes")]
     scored = []
     for r in rows:
         hd = hamming(h["phash"], r["hashes"]["phash"]) / 64
@@ -276,7 +283,7 @@ def print_row(r, score=None):
 
 
 def cmd_show(a):
-    for r in read_jsonl(INDEX):
+    for r in all_rows():
         if r.get("id") == a.id:
             print(json.dumps(r, indent=2, ensure_ascii=False))
             return
@@ -284,8 +291,8 @@ def cmd_show(a):
 
 
 def cmd_stats(a):
-    rows = read_jsonl(INDEX)
-    print(f"{len(rows)} references in {INDEX}")
+    rows = all_rows()
+    print(f"{len(rows)} references ({len(read_jsonl(INDEX))} added by you in {INDEX})")
     for f in ("industry", "approach", "layout", "source", "timeless_or_trend", "status"):
         c = Counter(str(r.get(f) or "—") for r in rows)
         print(f"\n{f}:")
@@ -294,7 +301,7 @@ def cmd_stats(a):
 
 
 def cmd_export(a):
-    rows = read_jsonl(INDEX)
+    rows = all_rows()
     lines = ["# Reference library", "", f"{len(rows)} references. Generated {now()}.", ""]
     for ind in sorted({r.get("industry", "other") or "other" for r in rows}):
         lines += [f"## {ind}", ""]
@@ -333,7 +340,7 @@ def main():
     sh.add_argument("id")
     sub.add_parser("stats")
     ex = sub.add_parser("export")
-    ex.add_argument("--out", default=str(KB_DIR / "reference-library.md"))
+    ex.add_argument("--out", default="reference-library.md")
     a = ap.parse_args()
     {"add": cmd_add, "import": cmd_import, "search": cmd_search, "similar": cmd_similar, "show": cmd_show,
      "stats": cmd_stats, "export": cmd_export}[a.cmd](a)

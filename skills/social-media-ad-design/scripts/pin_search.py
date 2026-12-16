@@ -2,7 +2,7 @@
 """Search the studied references (Pinterest and Behance) by brief: words, taxonomy codes, idea engine. Prints links, optional visual board.
 
   py pin_search.py "coffee ice" --limit 12
-  py pin_search.py --codes FOOD,CONC --engine E4 --board out.jpg --lib "F:/social media/pinterest-research/library"
+  py pin_search.py --codes FOOD,CONC --engine E4 --board out.jpg --lib <library folder>
   py pin_search.py --engines                       list engines with match counts
   py pin_search.py build --lib <library>           rebuild knowledge-base/pinterest-shortlist.jsonl after new research
 

@@ -1,0 +1,21 @@
+{
+  "name": "social-media-ad-design-skill",
+  "interface": {
+    "displayName": "Social Media Ad Design Skill"
+  },
+  "plugins": [
+    {
+      "name": "social-media-ad-design",
+      "source": {
+        "source": "url",
+        "url": "https://github.com/Devilkil/social-media-ad-design-skill.git",
+        "ref": "main"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Design"
+    }
+  ]
+}

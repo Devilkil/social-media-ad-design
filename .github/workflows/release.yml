@@ -1,0 +1,26 @@
+name: Release
+on:
+  push:
+    tags: ["v*"]
+jobs:
+  test:
+    permissions:
+      contents: read
+    uses: ./.github/workflows/test.yml
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+      - name: Build the zip and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          grep -q "\"version\": \"${TAG#v}\"" .claude-plugin/plugin.json
+          cp LICENSE skills/social-media-ad-design/LICENSE
+          (cd skills && zip -qr ../social-media-ad-design.zip social-media-ad-design)
+          awk -v v="${TAG#v}" '/^## \[/{p=index($0,"[" v "]")>0;next} /^\[/{p=0} p' CHANGELOG.md > notes.md
+          gh release create "$TAG" social-media-ad-design.zip --title "$TAG" --notes-file notes.md

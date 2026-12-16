@@ -19,6 +19,8 @@ from pathlib import Path
 
 SKILL_DIR = Path(__file__).resolve().parent.parent
 KB_DIR = SKILL_DIR / "knowledge-base"
+# The user's own references, job log and feeds live outside the skill, so updating or reinstalling it never erases them.
+USER_DIR = Path(os.environ.get("SMAD_HOME", Path.home() / ".social-media-ad-design"))
 CACHE_DIR = Path(os.environ.get("SMAD_CACHE", Path.home() / ".cache" / "social-media-ad-design"))
 
 USER_AGENT = "Mozilla/5.0 (compatible; creative-research-script/1.0; +reference research for design)"

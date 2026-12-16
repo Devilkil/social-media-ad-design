@@ -1,4 +1,7 @@
 __pycache__/
 *.pyc
 .env
-knowledge-base/job-log-private.md
+.venv/
+.DS_Store
+job-log*.md
+*.lock
