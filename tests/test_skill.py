@@ -320,7 +320,8 @@ class Gate(unittest.TestCase):
         run("check.py", "read", job, "bread sells out early", "--understood", "yes", "--by", "subagent")
         self.assertEqual(run("check.py", "gate", job).returncode, 0)
         run("check.py", "budget", job, "--depth", "fast")
-        self.assertIn("UNMEASURED", run("check.py", "gate", job).stdout)
+        self.assertEqual(run("check.py", "gate", job).returncode, 1)  # budget without usage is not a pass
+        self.assertIn("UNMEASURED", run("check.py", "gate", job, "--accept-unmeasured").stdout)
         run("job_cost.py", "log", job, "--step", "all", "--tools", 20)
         g = run("check.py", "gate", job)
         self.assertEqual(g.returncode, 1)

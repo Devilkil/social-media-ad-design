@@ -64,7 +64,8 @@ def parse_file(p: Path):
     heads = re.split(r"^#{2,3} ", t, flags=re.M)
     if len(heads) > 2:
         return [" ".join(h.split("\n")[:6]) for h in heads[1:]]
-    return [l[2:] for l in t.splitlines() if l.startswith("- ")]
+    lines = [re.sub(r"^\s*(?:[-*•]|\d+[.)])\s+", "", l) for l in t.splitlines() if re.match(r"^\s*(?:[-*•]|\d+[.)])\s+\S", l)]
+    return lines or [l.strip() for l in t.splitlines() if len(l.split()) >= 4 and not l.startswith("#")]
 
 
 def cached_lib_vectors(lib, enc):

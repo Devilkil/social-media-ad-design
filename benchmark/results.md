@@ -40,3 +40,24 @@ What it says: across both runs the skill wins 11 picks to 10, gives better ideas
 - Missing fonts (Young Serif, Nanum Pen Script) made Photoshop fall back to a default face and drop the colour and text box. `ps_plan.py --fonts` now stops before any layer is made, and `--font-map` substitutes. With an installed font the colour and wrapping were correct.
 - A text box's y is its first baseline; the plan now uses that.
 Not tested: Photoshop on macOS, the export recipes and the `revise` path inside Photoshop.
+
+## Run 3: v1.3 vs v1.2 vs no skill (regression briefs 008, 013, 039, 066)
+
+Same model makes each arm. v1.2 and no-skill outputs come from run 2; v1.3 was made fresh. Three independent blind judges each saw shuffled three-way sheets with no key: a creative director and an art director on a different model from the makers, and an audience reader on a small model. Twelve votes in all.
+
+| | v1.3 | v1.2 | no skill |
+|---|---|---|---|
+| Picks (of 12) | **7** | 2 | 3 |
+| Idea | 6.8 | 6.8 | 7.0 |
+| Craft | 6.9 | 6.2 | 6.9 |
+| Clarity | **7.8** | 6.5 | 6.8 |
+| Brand | 7.1 | 6.6 | 6.6 |
+| Subagent tokens | 360,493 | 394,755 | 339,110 |
+| Tool calls | 41 | 38 | 16 |
+| Seconds | 358 | 517 | 186 |
+
+- **Token overhead** over no skill went from 55.6k to 21.4k, 62% less. **Time overhead** went from 331 s to 172 s, 48% less.
+- **Tool calls did not fall.** Every maker now runs the mandatory concept check, design check and two-second test.
+- **Clarity** is the gain: makers fix what check.py names, and an outsider reads the thumbnail before the gate passes.
+- **Idea scores are flat** against no skill. The reader preferred the no-skill ads on 013 and 039.
+- **Limits:** only four briefs, all judged by models. No human judges yet.

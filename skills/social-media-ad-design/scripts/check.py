@@ -173,9 +173,12 @@ def cmd_gate(a):
         notes.append("two-second test was done by the maker, not an independent reviewer")
     b = r.get("budget")
     u = usage(job)
+    if b and u is None and getattr(a, "accept_unmeasured", False):
+        notes.append("usage UNMEASURED, accepted: the budget couldn't be checked"); b = None
     if b:
         if u is None:
-            notes.append("usage UNMEASURED: no cost.jsonl; the budget couldn't be checked")
+            problems.append("budget set but no usage logged: run job_cost.py log <job> --step all --tools N "
+                            "(add --in/--out only if the agent shows tokens) or --accept-unmeasured")
         else:
             for k in ("tools", "tokens"):
                 if b.get(k) and u.get(k) is None:
@@ -199,7 +202,7 @@ def main():
     r = s.add_parser("read"); r.add_argument("job"); r.add_argument("said"); r.add_argument("--understood", choices=["yes", "no"], required=True)
     r.add_argument("--by", choices=["subagent", "person", "self"], required=True)
     b = s.add_parser("budget"); b.add_argument("job"); b.add_argument("--depth", choices=list(DEPTH_BUDGET)); b.add_argument("--tools", type=int); b.add_argument("--tokens", type=int)
-    g = s.add_parser("gate"); g.add_argument("job"); g.add_argument("--accept-worn", action="store_true", help="keep a WORN idea on purpose; say why to the user")
+    g = s.add_parser("gate"); g.add_argument("job"); g.add_argument("--accept-unmeasured", action="store_true"); g.add_argument("--accept-worn", action="store_true", help="keep a WORN idea on purpose; say why to the user")
     a = ap.parse_args()
     globals()["cmd_" + a.cmd](a)
 
