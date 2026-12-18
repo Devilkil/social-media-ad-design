@@ -249,10 +249,24 @@ class Execution(unittest.TestCase):
         run_out = run("ps_plan.py", "plan", self._layout("v"), "--out", plan)
         self.assertEqual(run_out.returncode, 0, run_out.stderr)
         layers = T / "layers.json"
-        layers.write_text(json.dumps({"layers": [{"name": "headline / Big idea"}, {"name": "logo / Zebra"}]}), encoding="utf-8")
+        layers.write_text(json.dumps({"layers": [{"name": "headline-1 | Big idea"}, {"name": "logo-1 | Zebra"}]}), encoding="utf-8")
         self.assertEqual(run("ps_plan.py", "verify", plan, layers).returncode, 0)
-        layers.write_text(json.dumps({"layers": [{"name": "headline / Big idea"}]}), encoding="utf-8")
+        layers.write_text(json.dumps({"layers": [{"name": "headline-1 | Big idea"}]}), encoding="utf-8")
         self.assertEqual(run("ps_plan.py", "verify", plan, layers).returncode, 1)
+
+    def test_photoshop_fidelity_and_revision_by_id(self):
+        from PIL import Image, ImageDraw
+        a = Image.new("RGB", (540, 675), (240, 232, 218)); ImageDraw.Draw(a).rectangle([40, 40, 400, 120], fill=(20, 20, 20))
+        a.save(T / "ref.png"); a.save(T / "same.png")
+        b = a.copy(); ImageDraw.Draw(b).rectangle([40, 300, 500, 600], fill=(200, 30, 30)); b.save(T / "off.png")
+        self.assertEqual(run("ps_plan.py", "fidelity", T / "ref.png", T / "same.png").returncode, 0)
+        self.assertEqual(run("ps_plan.py", "fidelity", T / "ref.png", T / "off.png").returncode, 1)
+        old, new = self._layout("o2"), self._layout("n2", text="Different words")
+        r = json.loads(run("ps_plan.py", "revise", old, new).stdout)
+        calls = r["steps"][0]["calls"]
+        self.assertEqual(calls[0]["args"]["name"], "headline-1 | Big idea")  # found by id, not by position
+        self.assertEqual(calls[-1]["args"]["name"], "headline-1 | Different words")
+        self.assertEqual(r["untouched_layers"], 1)
 
     def test_image_slop(self):
         from PIL import Image, ImageDraw
@@ -282,6 +296,46 @@ class Execution(unittest.TestCase):
         b = json.loads(run("visual_analysis.py", T / "c.png").stdout)
         self.assertEqual(a, b)
         self.assertTrue(any((T / "cache").rglob("*.json")))
+
+
+class Gate(unittest.TestCase):
+    """v1.3: one-call checks, mandatory receipts, budgets, unmeasured usage."""
+
+    def test_gate_blocks_until_every_mandatory_check_ran(self):
+        job = T / "gatejob"
+        (job / "designs").mkdir(parents=True, exist_ok=True)
+        html = job / "designs" / "a.html"
+        html.write_text("<html><body style='margin:0;background:#efe6d6;font-family:Georgia'>"
+                        "<h1 data-role='headline' style='position:absolute;left:80px;top:80px;font-size:120px;margin:0'>Sold out by 11.</h1>"
+                        "<div data-role='logo' style='position:absolute;left:80px;bottom:80px;font-size:40px'>Crumb</div></body></html>", encoding="utf-8")
+        self.assertEqual(run("check.py", "gate", job).returncode, 1)
+        r = run("check.py", "design", job, html)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
+        self.assertTrue(list((job / "exports").glob("*-200.png")))
+        self.assertIn("reused", run("check.py", "design", job, html).stdout)  # unchanged: no second render
+        run("check.py", "concepts", job, "A loaf sliced into opening hours, the last slice gone", "--category", "bakery")
+        g = run("check.py", "gate", job)
+        self.assertEqual(g.returncode, 1)
+        self.assertIn("two-second test", g.stdout)
+        run("check.py", "read", job, "bread sells out early", "--understood", "yes", "--by", "subagent")
+        self.assertEqual(run("check.py", "gate", job).returncode, 0)
+        run("check.py", "budget", job, "--depth", "fast")
+        self.assertIn("UNMEASURED", run("check.py", "gate", job).stdout)
+        run("job_cost.py", "log", job, "--step", "all", "--tools", 20)
+        g = run("check.py", "gate", job)
+        self.assertEqual(g.returncode, 1)
+        self.assertIn("over budget", g.stdout)
+
+    def test_embed_flag_never_breaks_word_matching(self):
+        r = run("concept_check.py", "a loaf sliced into opening hours", "--category", "bakery", "--embed")
+        self.assertEqual(r.returncode, 0, r.stderr)
+
+    def test_unmeasured_is_not_zero(self):
+        job = T / "um"
+        run("job_cost.py", "log", job, "--step", "x", "--tools", 2)
+        out = run("job_cost.py", "report", job).stdout
+        self.assertIn("n/a", out)
+        self.assertIn("UNMEASURED", out)
 
 
 if __name__ == "__main__":

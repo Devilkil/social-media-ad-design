@@ -67,7 +67,16 @@ def parse_file(p: Path):
     return [l[2:] for l in t.splitlines() if l.startswith("- ")]
 
 
-def check(concepts, category, top=5):
+def cached_lib_vectors(lib, enc):
+    import hashlib
+    import numpy as np
+    from _common import cached
+    notes = [r["note"] for r in lib]
+    key = hashlib.sha256("\n".join(notes).encode("utf-8")).digest()
+    return cached("embed-lib", key, lambda: enc(notes).tolist())[0]
+
+
+def check(concepts, category, top=5, embed=False):
     lib = library()
     idf = build_idf([r["note"] for r in lib] + concepts)
     vecs = [(r, vector(r["note"], idf)) for r in lib]
@@ -84,8 +93,20 @@ def check(concepts, category, top=5):
         shared |= {t for t, n in cnt.items() if n > len(concepts) / 2}
     cv = [damp(vector(c, idf), shared) for c in concepts]
     vecs = [(r, damp(v, shared)) for r, v in vecs]
+    E = None
+    if embed:
+        from semantic import embedder
+        enc = embedder()
+        if enc is None:
+            print("embeddings unavailable (sentence-transformers or the model not installed): word matching only", file=sys.stderr)
+        else:
+            import numpy as np
+            E = enc(concepts) @ np.asarray(cached_lib_vectors(lib, enc)).T
     for i, c in enumerate(concepts):
-        sims = sorted(((cosine(cv[i], v), r) for r, v in vecs), key=lambda x: -x[0])[:top]
+        lex = [cosine(cv[i], v) for _, v in vecs]
+        if E is not None:  # meaning across languages; embedding cosines run ~.25 higher than word cosines
+            lex = [max(a_, float(e) - .25) for a_, e in zip(lex, E[i])]
+        sims = sorted(zip(lex, (r for r, _ in vecs)), key=lambda x: -x[0])[:top]
         worn = []
         for cat, items, _ in sat:
             for it in items:
@@ -110,11 +131,12 @@ def main():
     ap.add_argument("--category", help="client category, to read its saturation-map row (e.g. coffee, real estate)")
     ap.add_argument("--top", type=int, default=5)
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--embed", action="store_true", help="also match by meaning with local multilingual embeddings, if installed (never downloads)")
     a = ap.parse_args()
     concepts = list(a.concept) + (parse_file(Path(a.file)) if a.file else [])
     if not concepts:
         ap.error("give at least one concept, or --file")
-    res, n, cats = check(concepts, a.category, a.top)
+    res, n, cats = check(concepts, a.category, a.top, a.embed)
     if a.json:
         print(json.dumps({"compared": n, "categories": cats, "results": res}, ensure_ascii=False, indent=1))
     else:

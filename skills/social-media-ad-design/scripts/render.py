@@ -288,7 +288,7 @@ def lint_source(html_path: Path) -> list[str]:
             for m in UNQUOTED_CLOSE.finditer(text)][:5]
 
 
-def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, browser) -> Path:
+def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, browser, art: bool = False) -> Path:
     w, h = parse_format(fmt)
     ctx = browser.new_context(viewport={"width": w, "height": h}, device_scale_factor=scale)
     page = ctx.new_page()
@@ -339,6 +339,15 @@ def render(html_path: Path, fmt: str, outdir: Path, scale: float, thumb: bool, b
         eprint(f"  warning: {pr['kind']} did not load: {pr['what']}")
     layout.update({"format": f"{w}x{h}", "source": str(html_path), "scale": scale})
     png.with_suffix(".layout.json").write_text(json.dumps(layout, indent=1), encoding="utf-8")
+    if art:  # everything except live text, for the artwork layer under editable type in Photoshop or Figma
+        page.evaluate("document.getElementById('smad-fill')?.remove()")  # the contrast probe's own override
+        page.add_style_tag(content="*:not([data-art]):not([data-art] *){color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;"
+                                   "-webkit-text-stroke:0!important;caret-color:transparent!important}"
+                                   "text:not([data-art] text){fill:transparent!important;stroke:none!important}")
+        page.wait_for_timeout(50)
+        artp = outdir / f"{stem}-art.png"
+        (page.query_selector(sel).screenshot(path=str(artp)) if sel
+         else page.screenshot(path=str(artp), clip={"x": 0, "y": 0, "width": w, "height": h}))
     if thumb:
         from PIL import Image
         im = Image.open(png)
@@ -385,6 +394,7 @@ def main():
     ap.add_argument("--outdir", default="exports")
     ap.add_argument("--scale", type=float, default=1.0, help="device scale (2 = @2x export)")
     ap.add_argument("--thumb", action="store_true", help="also write a 360px-wide phone-scale preview")
+    ap.add_argument("--art", action="store_true", help="also write <name>-art.png: the design without its live text, for Photoshop or Figma")
     a = ap.parse_args()
     formats = a.format or ["1080x1350"]
     for fmt in formats:
@@ -402,7 +412,7 @@ def main():
             for warn in lint_source(f):
                 print("WARN", warn, file=sys.stderr)
             for fmt in formats:
-                png = render(f, fmt, outdir, a.scale, a.thumb, browser)
+                png = render(f, fmt, outdir, a.scale, a.thumb, browser, a.art)
                 print(png)
         browser.close()
 

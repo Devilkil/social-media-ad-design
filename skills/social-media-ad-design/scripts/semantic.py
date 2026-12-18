@@ -129,3 +129,16 @@ def coverage(item: str, text: str, loose: bool = False) -> float:
 def damp(v: dict, words: set, factor: float = 0.15) -> dict:
     """Lower the weight of words every option shares (the product, the category), so the idea decides."""
     return {t: w * (factor if t in words else 1.0) for t, w in v.items()}
+
+
+def embedder():
+    """Optional multilingual embeddings, only if sentence-transformers and a model are already on this machine.
+    Never downloads. Model from SMAD_EMBED_MODEL (default paraphrase-multilingual-MiniLM-L12-v2). None if absent."""
+    import os
+    try:
+        from sentence_transformers import SentenceTransformer
+        m = SentenceTransformer(os.environ.get("SMAD_EMBED_MODEL", "paraphrase-multilingual-MiniLM-L12-v2"),
+                                local_files_only=True)
+    except Exception:
+        return None
+    return lambda texts: m.encode(list(texts), normalize_embeddings=True)
