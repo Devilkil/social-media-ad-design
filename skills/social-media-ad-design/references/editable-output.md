@@ -19,11 +19,23 @@ Load in step 8 when the user wants layered files. The HTML render stays the mast
 - Load the figma-use skill before `use_figma`. Search existing components and styles in the client's file first; use their variables when they exist.
 - Use auto layout only where the content will change (body copy, CTA); keep the art direction absolute.
 - Place each format frame inside one section named after the campaign. Add a text note with the fonts, colours and image sources.
+- Build from `layer_spec.py` output: one frame per format, each layer named as in the spec, text as live text with the exact size, tracking and line height. Create colour variables (`ink`, `field`, `accent`) and text styles once, and bind every layer to them, so campaign variants change in one place.
+- For a campaign, make the first format a component or keep its frame as the master, and derive the others by recomposing, not scaling.
+- **Verify:** take a screenshot of each frame and compare it with the HTML render; check the layer names and fonts in the file. Report any font Figma substituted.
 
-## 4. Photoshop
-- `layer_spec.py … --script photoshop --out designs/x.jsx` writes a script that creates the document, live text layers and grey placeholders for images; run it with the Photoshop connection's script tool, then place the real images into the placeholders as smart objects.
-- Check type sizes in the PSD itself (26 px minimum at 1080 wide): `design_validation.py` reads exports, not layers.
-- Save the PSD and export PNGs per format; run `design_validation.py` on the exports.
+## 4. Photoshop (native, through photoshop-mcp)
+Uses [photoshop-mcp](https://github.com/alisaitteke/photoshop-mcp) by Ali Sait Teke (MIT): Photoshop on Windows or macOS plus Node 18+. Install for Claude Code with `claude mcp add photoshop -- npx -y @alisaitteke/photoshop-mcp`; other agents add the same command to their MCP config. Photoshop must already be open.
+
+1. **Plan without the model:** `py <SKILL>/scripts/ps_plan.py plan exports/x.layout.json --psd <job>/designs/x.psd --out designs/x.ps-plan.json`. If the agent can list the server's tools, save the list to a file and add `--tools tools.txt`: steps the server doesn't offer move to `fallbacks`, never into the plan.
+2. **Check first:** `photoshop_ping` (retry once on `extendscript_timeout` while Photoshop starts), then `photoshop_get_state`. Never touch the user's open documents: create a new one and pass its id as `document_id` on every call.
+3. **Fonts first:** save `photoshop_list_fonts` (with `query` per family) to a file and rerun `ps_plan.py plan … --fonts fonts.txt`. It stops if a font is missing: a missing font makes Photoshop fall back to a default face and drop the colour and text box. Install the font file with `photoshop_install_font`, or substitute with `--font-map "Young Serif=Georgia"` and tell the user.
+4. **Run the steps in order**, in one batch where the agent allows. Each text layer stays live text, each image becomes a smart object, the background layer is locked.
+5. **Verify:** save `photoshop_get_layers` output to a file and run `ps_plan.py verify designs/x.ps-plan.json layers.json`; then `photoshop_get_preview` and compare it with the render. Fix differences layer by layer.
+6. **Grade and finish** with the server's recipes where they fit the art direction: `photoshop_recipe_apply_color_grade`, `photoshop_apply_noise` for grain, `photoshop_recipe_export_social_variants` or `photoshop_recipe_split_carousel` for formats and carousels. Each recipe is one undo step.
+7. **Revisions:** `ps_plan.py revise exports/old.layout.json exports/new.layout.json` lists only the layers that changed (select, edit text or style, move). Never rebuild the document for a copy change.
+8. **Save** the PSD and export PNGs, then run `design_validation.py` on the exports.
+
+Placed images keep their own pixel size: when a placed layer's bounds differ from the plan's box, scale it. If Photoshop isn't running or a step fails, say so, keep the HTML master as the delivery, and leave `ps_plan` output in the job folder for later. Generative tools (`generative_fill` and others) need an Adobe account; use them only when the user asks.
 
 ## 5. Hand-off note
 Write in the delivery: tool and file link or path, fonts (with licence status), colour values, image sources and rights, which layers change per execution, and anything that differs from the HTML master.

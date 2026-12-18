@@ -2,6 +2,17 @@
 
 Versions follow [Semantic Versioning](https://semver.org). A major version changes how you install or call the skill, a minor version adds something, and a patch fixes something.
 
+## [1.2.0] - 2026-12-18
+
+### Added
+- Three depths (Fast, Professional, Advanced) chosen from the brief, with research, direction and review budgets and an early stop. The task types (campaign, post, revision, research, critique) stay as before.
+- `ps_plan.py`: native Photoshop through [photoshop-mcp](https://github.com/alisaitteke/photoshop-mcp) (MIT, Ali Sait Teke). Turns an approved render into the exact tool calls (live text, smart objects, named layers), keeps unsupported steps out of the plan, verifies the layers Photoshop reports, and revises only changed layers.
+- `slop_check.py` now looks at rendered images: violet default palettes, colour-to-colour gradients, mirror-symmetric templates, glow and oversaturation.
+- `job_cost.py`: tokens, tool calls, time and cache hits per job; cost only from your own price list.
+- Image analysis is cached by content hash, so studied images are never analysed twice.
+- Figma build and verification rules; revision-only reviews in the panel.
+- 100 benchmark briefs with a 10-brief regression set; cost is now part of the benchmark score.
+
 ## [1.1.0] - 2026-12-18
 
 ### Added
@@ -35,5 +46,6 @@ First stable release.
 ### Changed
 - References you add, your job log and extra feeds now live in `~/.social-media-ad-design/`, so updates don't erase them.
 
+[1.2.0]: https://github.com/Devilkil/social-media-ad-design-skill/releases/tag/v1.2.0
 [1.1.0]: https://github.com/Devilkil/social-media-ad-design-skill/releases/tag/v1.1.0
 [1.0.0]: https://github.com/Devilkil/social-media-ad-design-skill/releases/tag/v1.0.0

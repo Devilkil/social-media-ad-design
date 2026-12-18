@@ -239,3 +239,20 @@ def parse_format(fmt: str) -> tuple[int, int]:
     if not m:
         raise ValueError(f"format must look like 1080x1350, got {fmt!r}")
     return int(m.group(1)), int(m.group(2))
+
+
+def cached(kind: str, key_bytes: bytes, compute):
+    """Return a JSON result stored under the content hash, computing it once. Same input, no repeat work."""
+    import hashlib
+    import json
+    h = hashlib.sha256(kind.encode() + b"\0" + key_bytes).hexdigest()[:32]
+    f = CACHE_DIR / "results" / kind / f"{h}.json"
+    if f.exists():
+        try:
+            return json.loads(f.read_text(encoding="utf-8")), True
+        except ValueError:
+            pass
+    r = compute()
+    f.parent.mkdir(parents=True, exist_ok=True)
+    f.write_text(json.dumps(r, ensure_ascii=False), encoding="utf-8")
+    return r, False

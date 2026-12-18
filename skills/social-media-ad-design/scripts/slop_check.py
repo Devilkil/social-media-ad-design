@@ -5,6 +5,7 @@
   py slop_check.py --text "Elevate your mornings"  checks a line of copy
   py slop_check.py concepts/concepts.md            checks headlines and body copy in a text file
   py slop_check.py exports/x.layout.json           uses the rendered text, fonts and colours
+  py slop_check.py exports/x.png                    looks at the rendered pixels (palette, gradients, symmetry) plus its layout map
 Add --json for machine output. Exit 1 when the score reaches 6 (clearly generic), else 0.
 
 Each finding has a weight: 3 = almost always generic, 2 = usually, 1 = only in quantity. It flags habits, not
@@ -121,6 +122,50 @@ def layout_findings(d: dict):
     return out, " \n".join(e.get("text", "") for e in els)
 
 
+def image_findings(path: Path):
+    """Look at the rendered pixels: the visual habits of generated ads, measured, not guessed."""
+    import numpy as np
+    from PIL import Image, ImageFilter
+    im = Image.open(path).convert("RGB")
+    im.thumbnail((360, 360))
+    a = np.asarray(im).astype(float) / 255
+    hsv = np.asarray(im.convert("HSV")).astype(float)
+    h, s, v = hsv[..., 0] * 360 / 255, hsv[..., 1] / 255, hsv[..., 2] / 255
+    out = []
+    sat = s > .35
+    if sat.mean() > .15 and ((h > 245) & (h < 300) & sat).sum() / sat.sum() > .35:
+        out.append({"area": "colour", "weight": 2, "found": "violet/indigo dominates", "why": "the default AI-ad palette"})
+    g = np.asarray(im.convert("L").filter(ImageFilter.FIND_EDGES)).astype(float) / 255
+    flat = g < .02
+    q = a[::-1, :, :]
+    corners = [a[:20, :20].mean((0, 1)), a[:20, -20:].mean((0, 1)), a[-20:, :20].mean((0, 1)), a[-20:, -20:].mean((0, 1))]
+    spread = max(np.abs(c1 - c2).sum() for c1 in corners for c2 in corners)
+    H, W = a.shape[:2]
+    def smooth_ramp(line):  # colour changes a lot along the line, in small even steps
+        d = np.abs(np.diff(line, axis=0)).sum(1)
+        tot = np.abs(line[-1] - line[0]).sum()
+        chroma = lambda c: c.max() - c.min()
+        # a colour-to-colour blend (not a photo's light fall-off or a vignette)
+        return tot > .3 and chroma(line[0]) > .25 and chroma(line[-1]) > .25 and d.max() < tot / 4 and d.sum() < tot * 2.2
+    k = np.linspace(0, 1, 48)
+    diag = np.array([a[int(x * (H - 1)), int(x * (W - 1))] for x in k])
+    vert = np.array([a[int(x * (H - 1)), 4] for x in k])
+    top = np.array([a[4, int(x * (W - 1))] for x in k])
+    if flat.mean() > .55 and spread > .3 and (smooth_ramp(diag) or smooth_ramp(vert) or smooth_ramp(top)):
+        out.append({"area": "colour", "weight": 2, "found": "smooth full-frame gradient", "why": "a gradient standing in for an idea"})
+    sym = 1 - np.abs(a - a[:, ::-1, :]).mean() * 4
+    if sym > .9:
+        out.append({"area": "layout", "weight": 1, "found": f"mirror-symmetric ({sym:.2f})", "why": "centred template composition"})
+    busy = g.mean()
+    if s.mean() > .55 and v.mean() > .55:
+        out.append({"area": "colour", "weight": 1, "found": "everything saturated and bright", "why": "no tonal hierarchy; reads as stock render"})
+    glow = ((v > .92) & (s > .25)).mean()
+    if glow > .12 and busy < .05:
+        out.append({"area": "image", "weight": 1, "found": "large soft glows", "why": "neon-glow look"})
+    del q
+    return out
+
+
 def visible_text(html: str) -> str:
     t = re.sub(r"(?is)<(script|style|head)\b.*?</\1>", " ", html)
     t = re.sub(r"(?s)<[^>]+>", " ", t)
@@ -133,8 +178,18 @@ def check(path=None, text=None):
         f += copy_findings(text)
     if path:
         p = Path(path)
-        raw = p.read_text(encoding="utf-8")
-        if p.suffix == ".json":
+        if p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp"):
+            f += image_findings(p)
+            lay = p.with_name(p.stem + ".layout.json")
+            if lay.exists():  # render.py writes the text and fonts next to the PNG
+                lf, txt = layout_findings(json.loads(lay.read_text(encoding="utf-8")))
+                f += lf + copy_findings(txt)
+            raw = None
+        else:
+            raw = p.read_text(encoding="utf-8")
+        if raw is None:
+            pass
+        elif p.suffix == ".json":
             lf, txt = layout_findings(json.loads(raw))
             f += lf + copy_findings(txt)
         elif p.suffix in (".html", ".htm", ".svg"):

@@ -43,7 +43,7 @@ Generate fast: run the insight through at least 8 engines, 2–3 raw ideas each,
 
 ## 3. The ten exploration lanes
 
-For mode A, the 6–10 directions must spread across these lanes so they are genuinely different:
+At Advanced depth, the 6–10 directions must spread across these lanes so they are genuinely different:
 
 | # | Lane | What makes it this lane | Default archetypes |
 |---|---|---|---|

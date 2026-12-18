@@ -5,6 +5,7 @@ Run folder layout:  <run>/<brief>/with.png  and  <run>/<brief>/without.png
   python3 blind.py make <run>     writes <run>/<brief>/sheet.png (left/right in random order) and <run>/key.json
   python3 blind.py score <run>    reads <run>/<brief>/votes.json, a list of {"judge": "...", "pick": "left"|"right",
                                   "left": {"idea": 7, "craft": 6, "clarity": 8, "brand": 6}, "right": {...}}
+                                optional <run>/<brief>/cost.json: {"with": {"tokens": n, "tools": n, "seconds": n}, "without": {...}}
 """
 import json
 import random
@@ -61,7 +62,18 @@ def score(run: Path):
         for s in wins:
             wins[s] += bw[s]
         print(f"{brief}: with the skill {bw['with']}, without {bw['without']}")
+    cost = {"with": {}, "without": {}}
+    for brief in key:
+        cf = run / brief / "cost.json"
+        if cf.exists():
+            c = json.loads(cf.read_text(encoding="utf-8"))
+            for s in cost:
+                for k, x in c.get(s, {}).items():
+                    cost[s][k] = cost[s].get(k, 0) + x
     print(f"\nTotal picks: with the skill {wins['with']}, without {wins['without']}")
+    for s in cost:
+        if cost[s]:
+            print(f"{s:8} cost: " + "  ".join(f"{k} {v}" for k, v in cost[s].items()))
     for s in sums:
         if n[s]:
             print(f"{s:8} " + "  ".join(f"{c} {v / n[s]:.1f}" for c, v in sums[s].items()))

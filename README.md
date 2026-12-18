@@ -85,7 +85,8 @@ Practice ads made with this skill. The brands are invented. Under each is the id
 - **Checks its work.** Scripts measure contrast, text size, overlaps, cut-off text, missing fonts and similarity to the references.
 - **Remembers each client.** Rules, feedback, rejected ideas and approved work carry over to the next job.
 - **Keeps campaigns consistent.** It checks type, logo, colour and margins across every piece and format.
-- **Hands over editable files.** Named layers for Figma and Photoshop, built from the approved design.
+- **Works inside Photoshop.** Through [photoshop-mcp](https://github.com/alisaitteke/photoshop-mcp) it builds native PSDs with live text, smart objects and named layers, checks them, and edits only what changed. Figma works through a Figma connector.
+- **Spends only what the job needs.** Fast, Professional and Advanced depth; cached analysis; cost tracking per job.
 
 ## How it works
 

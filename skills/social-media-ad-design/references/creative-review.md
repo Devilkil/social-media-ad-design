@@ -1,6 +1,6 @@
 # Creative review panel
 
-Load in step 9 for mode A finals, and whenever the user asks for an independent review. One reviewer that also made the work is biased: it remembers its intentions and sees them in the result. The panel separates making from judging.
+Load in step 9 at Advanced depth (full panel) or Professional (three reviewers), and whenever the user asks for an independent review. One reviewer that also made the work is biased: it remembers its intentions and sees them in the result. The panel separates making from judging.
 
 ## 1. The panel
 Each reviewer gets only what a real viewer or client would have: the brief (one paragraph), the PNGs at full size and at 200 px, and for the brand reviewer the brand memory brief. **Not** the concept card, the reasons or the other reviewers' scores.
@@ -17,7 +17,7 @@ Each reviewer gets only what a real viewer or client would have: the brief (one 
 ## 2. How to run it
 - **With subagents** (Claude Code Agent tool, Codex subagents or similar): start one reviewer per row, in parallel, each with its prompt from §3 and nothing else from this conversation. Use a smaller, cheaper model for the audience reader if the agent allows it.
 - **Without subagents:** run the reviewers one after another in a fresh context if possible. If you must review in the same context, write each review before reading your own concept notes again, and report "panel run in one context, not independent".
-- Mode B (quick post): use three reviewers: creative director, art director and audience reader.
+- Professional depth: use three reviewers: creative director, art director and audience reader.
 
 ## 3. Prompt template
 ```
@@ -33,3 +33,6 @@ Name anything that looks generated, templated or seen before. Be specific: name 
 - A culture and risk concern blocks delivery until it is answered.
 - Show the user disagreements, not only the average: "The art director wants the logo bigger, the creative director says it would weaken the idea."
 - Fix, re-render, and run only the reviewers whose areas changed.
+
+## 5. Revisions: review only what changed
+After a fix, rerun only the reviewers whose area the change touched: copy edits go to the copy chief and the audience reader; layout and type go to the art director and the audience reader; a new idea goes back to the full panel. Give them the previous review and say what changed. Stop when the panel's median is 85 or more and the audience reader gets it.

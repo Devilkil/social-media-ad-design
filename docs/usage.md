@@ -62,7 +62,19 @@ python3 scripts/concept_check.py --category coffee "A cup of coffee drawn as a b
 
 ## Figma and Photoshop
 
-Connect an MCP server for the tool, then say "build it in Figma" or "build it in Photoshop". You get named layers and live text. The skill doesn't include these servers.
+**Photoshop:** open Photoshop (Windows or macOS), install Node 18+, and add [photoshop-mcp](https://github.com/alisaitteke/photoshop-mcp):
+
+```bash
+claude mcp add photoshop -- npx -y @alisaitteke/photoshop-mcp
+```
+
+For Codex or Cursor, add the same command (`npx -y @alisaitteke/photoshop-mcp`) to the agent's MCP config. Then say "build it in Photoshop". The skill plans the build with `ps_plan.py`, runs it in your open Photoshop, checks the layers and saves a PSD with live text and smart objects. If Photoshop isn't running, you still get the PNGs and the plan.
+
+**Figma:** connect a Figma MCP server and say "build it in Figma".
+
+## Choose the depth
+
+Say "fast", "professional" or "advanced" in your request, or let the skill choose. Fast is for single posts and revisions; Advanced is for campaigns and launches.
 
 ## Search the reference library
 

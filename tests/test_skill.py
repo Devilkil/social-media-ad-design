@@ -209,5 +209,80 @@ class Intelligence(unittest.TestCase):
         self.assertIn("pinterest.com/pin/", r.stdout, r.stderr)
 
 
+class Execution(unittest.TestCase):
+    """v1.2: the Photoshop adapter, the image slop check, cost tracking and the cache."""
+
+    def _layout(self, name, text="Big idea", x=80):
+        L = {"canvas": {"w": 1080, "h": 1350}, "format": "1080x1350", "images": [], "elements": [
+            {"kind": "text", "role": "headline", "text": text, "font_family": "Fraunces", "font_size": 120, "align": "left",
+             "color": "rgba(20, 20, 20, 1)", "box": {"x": x, "y": 80, "w": 700, "h": 140}, "font_weight": "700"},
+            {"kind": "text", "role": "logo", "text": "Zebra", "font_family": "Inter", "font_size": 40,
+             "color": "rgba(200, 30, 30, 1)", "box": {"x": 80, "y": 1200, "w": 160, "h": 50}, "font_weight": "700"}]}
+        p = T / f"{name}.layout.json"
+        p.write_text(json.dumps(L), encoding="utf-8")
+        return p
+
+    def test_photoshop_plan_uses_only_offered_tools(self):
+        p = self._layout("ps")
+        plan = json.loads(run("ps_plan.py", "plan", p).stdout)
+        tools = [s["tool"] for s in plan["steps"]]
+        self.assertIn("photoshop_create_document", tools)
+        self.assertEqual(tools.count("photoshop_create_text_layer"), 2)
+        self.assertEqual(plan["fonts_needed"], ["Fraunces", "Inter"])
+        offered = T / "tools.txt"
+        offered.write_text("photoshop_ping\nphotoshop_create_document\nphotoshop_create_text_layer\nphotoshop_rename_layer\n", encoding="utf-8")
+        plan = json.loads(run("ps_plan.py", "plan", p, "--tools", offered).stdout)
+        self.assertTrue(all(s["tool"] in offered.read_text() for s in plan["steps"]))
+        self.assertTrue(any("photoshop_get_preview" in f for f in plan["fallbacks"]))
+
+    def test_photoshop_revision_touches_only_changed_layers(self):
+        a, b = self._layout("old"), self._layout("new", text="Smaller idea", x=120)
+        r = json.loads(run("ps_plan.py", "revise", a, b).stdout)
+        self.assertEqual(r["changed_layers"], 1)
+        tools = [c["tool"] for c in r["steps"][0]["calls"]]
+        self.assertEqual(tools[0], "photoshop_select_layer_by_name")
+        self.assertIn("photoshop_update_text_content", tools)
+        self.assertIn("photoshop_move_layer", tools)
+
+    def test_photoshop_verify(self):
+        plan = T / "plan.json"
+        run_out = run("ps_plan.py", "plan", self._layout("v"), "--out", plan)
+        self.assertEqual(run_out.returncode, 0, run_out.stderr)
+        layers = T / "layers.json"
+        layers.write_text(json.dumps({"layers": [{"name": "headline / Big idea"}, {"name": "logo / Zebra"}]}), encoding="utf-8")
+        self.assertEqual(run("ps_plan.py", "verify", plan, layers).returncode, 0)
+        layers.write_text(json.dumps({"layers": [{"name": "headline / Big idea"}]}), encoding="utf-8")
+        self.assertEqual(run("ps_plan.py", "verify", plan, layers).returncode, 1)
+
+    def test_image_slop(self):
+        from PIL import Image, ImageDraw
+        g = Image.new("RGB", (540, 675))
+        d = ImageDraw.Draw(g)
+        for y in range(675):
+            k = y / 674
+            d.line([(0, y), (540, y)], fill=(int(79 + 157 * k), int(70 - 22 * k), int(229 - 76 * k)))
+        g.save(T / "grad.png")
+        out = json.loads(run("slop_check.py", T / "grad.png", "--json").stdout)[0]
+        self.assertTrue(any("gradient" in f["found"] for f in out["findings"]), out)
+        Image.new("RGB", (540, 675), (240, 232, 218)).save(T / "plain.png")
+        self.assertEqual(run("slop_check.py", T / "plain.png").returncode, 0)
+
+    def test_job_cost(self):
+        job = T / "job"
+        run("job_cost.py", "log", job, "--step", "concepts", "--in", 4000, "--out", 800, "--tools", 3)
+        run("job_cost.py", "log", job, "--step", "research", "--tools", 1, "--cached")
+        r = run("job_cost.py", "report", job).stdout
+        self.assertIn("4000", r)
+        self.assertIn("cache hits: 1 of 2", r)
+
+    def test_visual_analysis_cache(self):
+        from PIL import Image
+        Image.new("RGB", (200, 250), (30, 60, 90)).save(T / "c.png")
+        a = json.loads(run("visual_analysis.py", T / "c.png").stdout)
+        b = json.loads(run("visual_analysis.py", T / "c.png").stdout)
+        self.assertEqual(a, b)
+        self.assertTrue(any((T / "cache").rglob("*.json")))
+
+
 if __name__ == "__main__":
     unittest.main()

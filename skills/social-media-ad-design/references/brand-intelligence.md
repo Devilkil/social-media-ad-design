@@ -13,7 +13,7 @@ Every output must feel like it belongs to that brand — and like the best thing
 7. **Audience** — who they talk to, their cultural references, the platforms they live on.
 8. **Positioning** — the brand's claimed difference in one sentence; the proof.
 
-The user's own brand files override everything public; ask for them in mode A.
+The user's own brand files override everything public; ask for them at Professional and Advanced depth.
 
 ## 2. The fixed-vs-flexible sheet
 

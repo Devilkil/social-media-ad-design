@@ -32,6 +32,8 @@ All of them are in [`skills/social-media-ad-design/scripts/`](../skills/social-m
 | `brand_memory.py` | Keeps each client's rules, feedback and approved work; prints a short brief; checks designs against it | no |
 | `campaign_check.py` | Checks that a campaign's pieces share one system: type, logo, colours, margins, formats | no |
 | `layer_spec.py` | Turns a rendered design into named editable layers for Figma, or a Photoshop script | no |
+| `ps_plan.py` | Native Photoshop through photoshop-mcp: the exact calls to build an approved design, a layer check afterwards, and revisions that touch only changed layers | no |
+| `job_cost.py` | Tokens, tool calls, time and cache hits per job | no |
 | `kb.py` | add / import / search (TF-IDF + filters) / similar (visual) / show / stats / export the reference library | only for URL images |
 
 Mistakes such as a missing file give one clear line and exit code 2.

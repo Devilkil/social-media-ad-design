@@ -31,7 +31,7 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
-from _common import cli, dhash, eprint, expand, load_image, phash, write_jsonl  # noqa: E402
+from _common import cached, cli, dhash, eprint, expand, load_image, phash, write_jsonl  # noqa: E402
 
 FORMATS = {"1:1 (1080x1080)": 1.0, "4:5 (1080x1350)": 0.8, "9:16 (1080x1920)": 0.5625,
            "16:9 (1920x1080)": 16 / 9, "2:3 Pinterest (1000x1500)": 2 / 3, "1.91:1 link (1200x628)": 1.91}
@@ -248,7 +248,11 @@ def main():
     results, failed = [], 0
     for pth in paths:
         try:
-            results.append(analyze(load_image(pth), path=pth))
+            if Path(pth).is_file():  # same pixels, same answer: analyse each image once
+                r, _ = cached("visual-v1", Path(pth).read_bytes(), lambda: analyze(load_image(pth), path=pth))
+                results.append({**r, "path": pth} if "path" in r else r)
+            else:
+                results.append(analyze(load_image(pth), path=pth))
         except Exception as e:
             failed += 1
             eprint(f"failed {pth}: {e}")
