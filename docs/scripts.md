@@ -27,12 +27,19 @@ All of them are in [`skills/social-media-ad-design/scripts/`](../skills/social-m
 | `reference_board.py` | Numbered boards of 24 candidate images for visual inspection; `--mark` records inspected/shortlisted numbers so research counts stay honest | images |
 | `originality_check.py` | Compares designs to the job's references: same image (also cropped or mirrored), same layout in other colours or words, weight, palette; says when a match is tone and texture only. Exit 1 if flagged, 2 if nothing could be compared | images |
 | `contact_sheet.py` | Tiles directions or formats onto one board for comparison | no |
+| `concept_check.py` | Is the idea already common? Compares concepts by meaning with 2,907 studied ads and the category's overused ideas; flags directions that are too alike. FRESH / FAMILIAR / WORN | no |
+| `slop_check.py` | Flags generated-looking copy and styling in HTML, text or layout maps | no |
+| `brand_memory.py` | Keeps each client's rules, feedback and approved work; prints a short brief; checks designs against it | no |
+| `campaign_check.py` | Checks that a campaign's pieces share one system: type, logo, colours, margins, formats | no |
+| `layer_spec.py` | Turns a rendered design into named editable layers for Figma, or a Photoshop script | no |
 | `kb.py` | add / import / search (TF-IDF + filters) / similar (visual) / show / stats / export the reference library | only for URL images |
 
 Mistakes such as a missing file give one clear line and exit code 2.
 
 ## Known limits
 
+- `concept_check.py` and `pin_search.py --like` match words and related words, not true meaning. An idea described in very different words can slip through.
+- `slop_check.py` finds habits. A gradient or a centred layout can be the idea; keep it if you can say why.
 - The image analysis measures things. It doesn't judge whether an ad is good.
 - The originality check finds the same picture when it is cropped, mirrored or slightly rotated, and similar layouts. It can miss collages, redrawn copies and large rotations.
 - Story and Reel safe zones follow Meta's Ads Guide as read on 15 December 2026. The TikTok values come from a third party. Check the current rules before an important launch.

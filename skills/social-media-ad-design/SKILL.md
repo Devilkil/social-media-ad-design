@@ -5,7 +5,7 @@ description: >-
 license: MIT
 compatibility: Works with Claude Code, Codex and other agents that read SKILL.md. Scripts need Python 3.10+ with Pillow, numpy and Playwright, plus Edge, Chrome or Playwright Chromium for rendering. Internet access is needed for live research and web fonts. Figma, Photoshop, Blender and image generation are optional.
 metadata:
-  version: "1.0.0"
+  version: "1.1.0"
   homepage: https://github.com/Devilkil/social-media-ad-design-skill
 ---
 
@@ -19,7 +19,7 @@ This file is the workflow. The knowledge lives in `references/` and loads **only
 
 ## House standard (applies to every job)
 
-Default register: **clean, minimal, visually striking, premium, art-directed, campaign-ready.** Concretely: one idea, one dominant element, at most two supporting elements; one tension move (scale shock, edge tension, type–image interaction, displacement, substitution, colour interruption or texture contrast); exact spacing on an 8px system; ≤2 type families with ≥3:1 scale contrast; two colours plus one accent; strong brand presence through brand codes, not a big logo; understood in two seconds at thumbnail size; built as a system that extends to three executions and every format. Full rules: `references/premium-minimal.md` (steps 7–9). Depart only when the brand or brief calls for it (maximal festival work), keeping the discipline.
+Every job: **one idea a stranger could repeat, crafted to campaign standard, in the register the brand and audience need.** Choose the register in step 2 (`references/aesthetic-registers.md`): premium minimal, loud retail, editorial, vernacular, meme-native, maximal festive, documentary, playful graphic, technical or cinematic. Premium minimal is the default only when nothing in the brief or brand points elsewhere. In every register: one dominant element wins at thumbnail size, an 8px spacing system, at most two type families with clear scale contrast, a deliberate colour system, brand presence through brand codes, a system that extends to three executions and every format, and no AI-slop tells (`scripts/slop_check.py`).
 
 References inspire; they are never replicated. Every final design passes `scripts/originality_check.py` against the job's references plus the written transfer test.
 
@@ -28,12 +28,26 @@ References inspire; they are never replicated. Every final design passes `script
 | Mode | When | Steps |
 |---|---|---|
 | **A. Full assignment** | New campaign, launch, key visual, any brief with room to think | All 11 steps |
-| **B. Quick creative** | One post, tight brief, user wants speed | 1, 2 (light), 4 from knowledge base + 5–10 targeted refs, 5, 6 (3–4 directions), 8–10 |
+| **B. Quick creative** | One post, tight brief, user wants speed | 1, 2 (light), 4 from knowledge base + 5–10 targeted refs, 5, 6 (3–4 directions), 8–10; before delivering, the two-second test: a fresh reviewer (subagent if possible) sees only the 200 px image and says what it means. If they miss it, simplify |
 | **C. Revision / adaptation** | Feedback on existing work, new format of an approved design | Reuse saved research; 8–10 only. Recompose per format, never stretch |
 | **D. Research only** | "Find references", "what are others doing" | 1, 3, 4, write the research report |
 | **E. Critique** | "Review this ad", "why does this feel generic" | Load `references/quality-control.md`, score, give fixes, offer to redo |
 
 If the user didn't specify, infer it. Don't ask permission to think; do ask for anything only they have (brand assets, product photos, mandatory copy, offer details) when it's missing and blocks quality.
+
+## What to load (token budget)
+
+Load a file only at the step that names it; grep one row from the long tables (`saturation-map.md`, `industry-playbooks.md`) instead of reading them whole. Typical loads:
+
+| Mode | Load | About |
+|---|---|---|
+| A | brief template, strategy, registers, creative-thinking, creative-techniques, pinterest-ad-intelligence §1–2, layout, typography, art-direction, quality-control, creative-review; plus cultural-intelligence or editable-output when needed | 18k tokens |
+| B | registers, creative-thinking §2–3, pinterest-ad-intelligence §1–2, quality-control | 6k tokens |
+| C | the brand memory brief, layout-intelligence "Recomposing", quality-control | 3k tokens |
+| D | creative-research, capture-methods | 3k tokens |
+| E | quality-control, registers; creative-review for an independent panel | 3k tokens |
+
+Prefer scripts over reading: `pin_search.py` and `concept_check.py` return the few references that matter, `brand_memory.py brief` returns a client in about 300 tokens.
 
 ## The workflow
 
@@ -45,10 +59,10 @@ Create a job folder in the user's working directory: `<brand>-<campaign>/` with 
 Fill `templates/creative-brief.md` (save as `research/brief.md`). Pin down: objective (awareness / launch / teaser / performance / promo / festival / topical / lifestyle / feature / carousel story), audience, platform + placement, formats, mandatory elements, single-minded message, what success looks like. Load `references/advertising-strategy.md` for objective → creative-approach mapping. **Decide whether the ad needs a CTA at all** — most awareness and teaser work doesn't.
 
 ### 2. Brand research
-Load `references/brand-intelligence.md`. Study the brand's site, social grid, past campaigns, guidelines if public, competitors' ads (Meta Ad Library). Output a fixed-vs-flexible sheet: what can never change (logo lockup, core colour, typeface) and where you're free to push.
+Load `references/brand-intelligence.md`. Study the brand's site, social grid, past campaigns, guidelines if public, competitors' ads (Meta Ad Library). Output a fixed-vs-flexible sheet: what can never change (logo lockup, core colour, typeface) and where you're free to push. **Returning client:** first run `py <SKILL>/scripts/brand_memory.py brief "<brand>"` and obey what it lists: rules, rejected ideas, approved systems. New client: save the fixed items with `brand_memory.py init`. Then choose the register (`references/aesthetic-registers.md`) and write why in one sentence.
 
 ### 3. Reference discovery
-**Start with what is already studied:** run `py <SKILL>/scripts/pin_search.py "<category or benefit words>"` (add `--codes` or `--engine`) and look at the results before searching the web. Then read the client's row in `knowledge-base/saturation-map.md` and in `references/industry-playbooks.md` (grep the row, don't load the whole playbook file) and search outside for what the library lacks. Search with subject + problem words; style words mostly return looks without ideas.
+**Start with what is already studied:** run `py <SKILL>/scripts/pin_search.py "<category or benefit words>"` (add `--codes` or `--engine`), or `--like "<the human situation in a sentence>"` to search by meaning across categories, and look at the results before searching the web. Then read the client's row in `knowledge-base/saturation-map.md` and in `references/industry-playbooks.md` (grep the row, don't load the whole playbook file) and search outside for what the library lacks. Search with subject + problem words; style words mostly return looks without ideas.
 
 Load `references/creative-research.md` — it has the source list, query strategy and the honesty rules. In short:
 - Run `scripts/reference_discovery.py` for the sources it can reach without login (Are.na API, design-press RSS feeds, optional Meta Ad Library with a token). It writes candidates to `research/candidates.jsonl`.
@@ -68,10 +82,10 @@ For each shortlisted reference, actually look at the image (screenshot via brows
 - Write `research/research-report.md` from `templates/research-report.md`.
 
 ### 5. Consumer insight
-Answer the eight questions in `templates/concept-development.md` (what the brand says, the insight, the feeling, the distinction, the metaphor, the copy-less read, the scroll-stop, the memory hook). An insight is a human truth with tension in it, not a product feature. First write two facts for each of the five idea sources in `references/creative-thinking.md` §2 (product truth, place, moment, behaviour, language); pictures come after. Load `references/creative-techniques.md` for insight mining patterns, and `references/pinterest-ad-intelligence.md` §1 (concept line: engine + human truth + brand code).
+Answer the eight questions in `templates/concept-development.md` (what the brand says, the insight, the feeling, the distinction, the metaphor, the copy-less read, the scroll-stop, the memory hook). An insight is a human truth with tension in it, not a product feature. If the brief touches a festival, a language, a region or a community, load `references/cultural-intelligence.md` and run its checks. First write two facts for each of the five idea sources in `references/creative-thinking.md` §2 (product truth, place, moment, behaviour, language); pictures come after. Load `references/creative-techniques.md` for insight mining patterns, and `references/pinterest-ad-intelligence.md` §1 (concept line: engine + human truth + brand code).
 
 ### 6. Creative concepts
-Develop **6–10 fundamentally different directions** in mode A (3–4 in mode B), using the ten lanes in `references/creative-techniques.md`. Each direction gets: name, idea, insight, headline, visual, archetype, scroll-stop, risk. Different ideas and compositions, not palette swaps. Name each direction's idea engine (`references/pinterest-ad-intelligence.md` §1): no two directions share one, at most one uses E1 (object becomes another thing), at least one comes from the uncrowded list. Engines E25–E29 are in `references/creative-thinking.md` §3. Check every direction against the worn-out executions in §2 and the category's saturation row. Fill the decision sheet (`creative-thinking.md` §8) for each shortlisted one; if you can't write a second and third execution, it's a gag, not a campaign. Then read `~/.social-media-ad-design/job-log.md` if it exists: don't repeat the medium, viewpoint or type voice of the last five pieces. When a piece is finished, add one line to it (date, brand, idea, engine, medium, viewpoint, type, colour), creating the file if needed. For distinctive or experimental work, also load `references/form-that-behaves.md`. Shortlist 3 with a scored rationale.
+Develop **6–10 fundamentally different directions** in mode A (3–4 in mode B), using the ten lanes in `references/creative-techniques.md`. Each direction gets: name, idea, insight, headline, visual, archetype, scroll-stop, risk. Different ideas and compositions, not palette swaps. Name each direction's idea engine (`references/pinterest-ad-intelligence.md` §1): no two directions share one, at most one uses E1 (object becomes another thing), at least one comes from the uncrowded list. Engines E25–E29 are in `references/creative-thinking.md` §3. Check every direction against the worn-out executions in §2 and the category's saturation row. Fill the decision sheet (`creative-thinking.md` §8) for each shortlisted one; if you can't write a second and third execution, it's a gag, not a campaign. Then read `~/.social-media-ad-design/job-log.md` if it exists: don't repeat the medium, viewpoint or type voice of the last five pieces. When a piece is finished, add one line to it (date, brand, idea, engine, medium, viewpoint, type, colour), creating the file if needed. For distinctive or experimental work, also load `references/form-that-behaves.md`. **Concept originality:** write each direction as one plain sentence (what we see, what it means) and run `py <SKILL>/scripts/concept_check.py --category "<category>" --file concepts/concepts.md`. Replace WORN ideas; for FAMILIAR ones, read the matches and change the mechanism, not the styling. Run `slop_check.py --text` on headlines. Shortlist 3 with a scored rationale.
 
 ### 7. Layout exploration
 Load `references/layout-intelligence.md`, `references/premium-minimal.md` (§2–3), `references/pinterest-ad-intelligence.md` (§3–4) and `knowledge-base/layout-patterns.md`. Name the single tension move for each layout. For each shortlisted direction, sketch 2–3 compositions as quick wireframe renders (low-fi HTML blocks are fine). Every layout needs a stated reason. **Banned default**: centred product, headline above, logo below — use it only if you can argue it is the idea.
@@ -80,7 +94,7 @@ Load `references/layout-intelligence.md`, `references/premium-minimal.md` (§2�
 Load `references/typography.md` (§7 for Hindi and other Indian scripts) and `references/art-direction.md`. Set camera, light, colour and type from what the viewer must believe (`references/creative-thinking.md` §4). Pick the build route:
 - **HTML/CSS → PNG (default, fully editable as code):** write `designs/<direction>-<format>.html`, then `py <SKILL>/scripts/render.py designs/x.html --format 1080x1350` → PNG in `exports/`. Real web fonts (Google Fonts or the brand's), real type, real spacing.
 - **Figma (editable layers):** if a Figma MCP is connected (`figma` remote or `figma-console`), build frames with named layers, text as live text, one frame per format. Load the figma-use skill before `use_figma`.
-- **Photoshop (editable PSD):** if a Photoshop MCP is connected, build with named layers, live text and smart objects, then export each format and look at it. Read type sizes back from the PSD: `design_validation.py` can't see them in an export.
+- **Figma or Photoshop (editable files):** render the HTML master first, then `layer_spec.py` turns its layout map into named layers (and a Photoshop script) for the connected tool. Rules: `references/editable-output.md`.
 - **Imagery:** use the brand's own product photos first. When photography must be generated, use the image generation tools available (e.g. the Higgsfield `generate_image` connector), with an art-directed prompt from `references/art-direction.md` (lens, light, angle, surface, grade). Product proportions, colours, logos and details must match the real product — composite the real packshot over generated environments when fidelity matters. No photo, no generator: if Blender is installed, build a still life with `scripts/blender_kit.py` (usage in its header).
 - **Formats:** recompose for each ratio (`references/layout-intelligence.md` → "Recomposing across formats"). Respect safe zones: in Stories and Reels, Meta wants the bottom 35% clear.
 
@@ -89,13 +103,13 @@ Render and **look at every PNG** (Read the file). Put all directions or all form
 `py <SKILL>/scripts/design_validation.py exports/x.png --format 1080x1920 --placement story [--layout designs/x.layout.json]`
 It checks size, safe zones, contrast of the rendered letters, overlaps, cut or hidden text, the 3:4 profile-grid crop, missing images and fonts, type size, crowding and thumbnail legibility. Mark every logo, headline, CTA and product with `data-role`, intended crops or overlaps with `data-bleed` / `data-overlap`, and lettering inside a drawing (dates, a pack label) with `data-art`. **PASS means only that these checks passed:** it can't see a weak idea, a cropped-out idea, or a line that contradicts the picture, so always look. NOT CHECKED means there was no layout map; render with `render.py`. For Photoshop or Figma work, read every type size from the source file yourself (26px minimum): six earlier posts scored 83–89 with 13–20px small type nobody could read on a phone. Then the originality guard:
 `py <SKILL>/scripts/originality_check.py exports/*.png --refs research/shortlist.jsonl`
-(and `--refs <SKILL>/knowledge-base/research-shortlist.jsonl`; for library pins `pinterest-shortlist.jsonl --lib <library folder>`). It must say how many references it compared; "NOT CHECKED" is not a pass. REPLICATION RISK or "close" means rework two of idea, archetype, type, image language ("tone and texture only": look at both side by side). Finish with the detail pass in `references/premium-minimal.md` §11. Run the quality gate in `references/pinterest-ad-intelligence.md` §6. Then score each direction with `templates/design-review.md` using `references/quality-control.md` (10 criteria × 10). Target ≥85/100 with no criterion below 7. It's a self-review heuristic; say so.
+(and `--refs <SKILL>/knowledge-base/research-shortlist.jsonl`; for library pins `pinterest-shortlist.jsonl --lib <library folder>`). It must say how many references it compared; "NOT CHECKED" is not a pass. REPLICATION RISK or "close" means rework two of idea, archetype, type, image language ("tone and texture only": look at both side by side). Then `py <SKILL>/scripts/slop_check.py designs/*.html` (generic copy and styling tells) and, for two or more pieces, `campaign_check.py exports/*.layout.json` (one system across pieces and formats); for a client with memory, `brand_memory.py check "<brand>" exports/*.layout.json`. Finish with the detail pass in `references/premium-minimal.md` §11. Run the quality gate in `references/pinterest-ad-intelligence.md` §6. Then score each direction with `templates/design-review.md` using `references/quality-control.md` (10 criteria × 10). Target ≥85/100 with no criterion below 7. A score from the maker is a heuristic; say so. For mode A finals, run the independent review panel in `references/creative-review.md` (specialist reviewers, as subagents where the agent supports them) and report the median and the disagreements.
 
 ### 10. Refinement
 Fix everything below the bar, re-render, re-look, re-score. Max three loops per direction; if it still fails, the idea is the problem — replace the direction instead of polishing it.
 
 ### 11. Final delivery
-In the job folder: research report with real counts, boards, `concepts/concepts.md`, layouts, type/colour/photo direction, final PNGs per format, editable sources, originality output, a rationale per design, and production notes (constant vs variable, three executions, fonts, colour values, image sources — `premium-minimal.md` §10). In chat: show the finals, a few lines of rationale and the scores. Don't paste whole documents into chat.
+In the job folder: research report with real counts, boards, `concepts/concepts.md`, layouts, type/colour/photo direction, final PNGs per format, editable sources, originality output, a rationale per design, and production notes (constant vs variable, three executions, fonts, colour values, image sources — `premium-minimal.md` §10). Record what the client says: `brand_memory.py feedback` for every comment, `approve` for accepted work, `rule` for anything said twice. In chat: show the finals, a few lines of rationale and the scores. Don't paste whole documents into chat.
 
 ## Knowledge base
 

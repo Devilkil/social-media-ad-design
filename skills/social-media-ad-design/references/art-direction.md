@@ -92,6 +92,13 @@ When product fidelity matters, generate the *environment* with a matching camera
 
 **3D still life, what made it believable:** printed things are paper, not decals (`paper()` lays a ticket, list or page on a curved book; a stamp printed into the page reads as real; `shoot(view="Standard")` keeps print colours, AgX greys them); light only from where the scene would have it (a fridge lights itself); eye level at object height with straight verticals; bevels on every edge and bump on soft things; glass with wall thickness; a label that sits on the object instead of a logo in the corner; one sign that a person was there. Simple round and boxy objects work. Don't try people, cloth, cutlery or hands; crumbs need five or more sizes or they look like beads.
 
+## 8b. Photography route: choose before you design
+1. **Real photos exist:** art-direct the crop, grade and placement; retouch only light, dust and colour.
+2. **A shoot is possible:** write a one-page shoot brief: idea in one line, shot list per format, camera height and lens, light (§3), surface and props, wardrobe, what must be real, the three frames that matter most. Shoot every format's crop, not only the hero.
+3. **Generated imagery:** generate the environment and light; composite the real product (§8). Generate 4–8 options, pick by the idea, not by polish. Keep seeds and prompts in the job folder.
+4. **No photography:** type, drawing, collage, data or a simple 3D still life (`blender_kit.py`, `grain_bed.py`). Choose this for the idea, not because photos are missing, and say so.
+Whatever the route, the photo must carry the idea in a 200 px thumbnail. Check casting, hands, text in the image and product details against §9 before it goes near a layout.
+
 ## 9. AI-tell checklist — reject the image if:
 - Plastic skin, too-perfect symmetry, extra fingers, melted text or logos
 - Glow/rim light from nowhere, shadows pointing different ways, no contact shadow

@@ -37,6 +37,9 @@ Reject the design if it contains any of these without a stated conceptual reason
 - AI tells (`art-direction.md` §9); more than ~25 words outside a carousel; more than 2 typefaces
 - Copying an existing campaign's idea or composition
 
+## 3b. Automated tells
+`scripts/slop_check.py` flags generated-looking copy (elevate, unlock, "where X meets Y", lists of three adjectives, emoji) and styling (purple gradients, glassmorphism, rounded cards, default UI fonts, everything centred). `scripts/concept_check.py` flags ideas that are already common in the category, even when the picture would differ. Both find habits; neither replaces looking.
+
 ## 4. Quick diagnosis for "it feels generic"
 Ask in order: Is there an idea (if not, no layout fixes it)? Is one element ≥3:1 dominant? Is anything unexpected? Is the typeface a decision or a default? Does the palette come from the product or brand? Delete each decoration: is anything lost?
 

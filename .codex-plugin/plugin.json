@@ -1,6 +1,6 @@
 {
   "name": "social-media-ad-design",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Agency-level social media ad design and creative direction: research, original ideas, finished ads and automatic design checks.",
   "author": {
     "name": "Devilkil",
@@ -25,7 +25,7 @@
   "interface": {
     "displayName": "Social Media Ad Design",
     "shortDescription": "Original social ads, from brief to finished PNG.",
-    "longDescription": "Agency-level social media ad design and creative direction: research, original ideas, finished ads and automatic design checks. Includes a searchable library of 2,900 studied ads and 21 research, design and checking scripts.",
+    "longDescription": "Agency-level social media ad design and creative direction: research, original ideas, finished ads and automatic design checks. Includes a searchable library of 2,900 studied ads and 26 research, design and checking scripts.",
     "developerName": "Devilkil",
     "category": "Design",
     "capabilities": [],

@@ -44,11 +44,29 @@ It picks a mode from your request. Name one if you want to be sure.
 └── exports/     final PNGs
 ```
 
+## Remember a client
+
+```bash
+python3 scripts/brand_memory.py init "Mitti Nursery" --colours "#e8643a,#24120b" --fonts "Young Serif" --avoid "elevate"
+python3 scripts/brand_memory.py feedback "Mitti Nursery" "Too cute. They want honesty." --verdict reject --tags tone
+python3 scripts/brand_memory.py brief "Mitti Nursery"
+```
+
+The skill reads the brief at the start of every job for that client and records new feedback at the end.
+
+## Check an idea before designing it
+
+```bash
+python3 scripts/concept_check.py --category coffee "A cup of coffee drawn as a battery"
+```
+
 ## Figma and Photoshop
 
 Connect an MCP server for the tool, then say "build it in Figma" or "build it in Photoshop". You get named layers and live text. The skill doesn't include these servers.
 
 ## Search the reference library
+
+Add `--like "a sentence about the situation"` to search by meaning.
 
 Run these in the skill's folder. On Windows use `py` instead of `python3`.
 

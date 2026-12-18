@@ -3,6 +3,7 @@
 
   py pin_search.py "coffee ice" --limit 12
   py pin_search.py --codes FOOD,CONC --engine E4 --board out.jpg --lib <library folder>
+  py pin_search.py --like "a mother checks the time while the kettle boils"   search by meaning, not keywords
   py pin_search.py --engines                       list engines with match counts
   py pin_search.py build --lib <library>           rebuild knowledge-base/pinterest-shortlist.jsonl after new research
 
@@ -222,6 +223,7 @@ def main():
     a.add_argument("query", nargs="?", default=""); a.add_argument("--codes", default=""); a.add_argument("--engine", choices=ENGINES)
     a.add_argument("--limit", type=int, default=12); a.add_argument("--per-board", type=int, default=3)
     a.add_argument("--lib"); a.add_argument("--board"); a.add_argument("--engines", action="store_true")
+    a.add_argument("--like", help="a sentence describing an idea or situation; ranks by meaning (related words count)")
     a = a.parse_args()
     if a.query == "build":
         if not a.lib: sys.exit("build needs --lib <library folder>")
@@ -236,7 +238,12 @@ def main():
     if a.board and not a.lib:  # the first file's pictures live in the library, so only the second file can be drawn
         rows = [r for r in rows if r.get("image")]
         print(f"No --lib given: searching only the {len(rows)} references whose pictures load from the web.")
-    if a.query.strip():
+    if a.like:
+        from semantic import build_idf, cosine, vector
+        idf = build_idf([r["note"] for r in rows]); q = vector(a.like, idf)
+        sc = sorted(((cosine(q, vector(r["note"], idf)), r) for r in rows), key=lambda x: -x[0])
+        out = [r for s, r in sc if s >= .12][:a.limit]; total, missing = len(out), []
+    elif a.query.strip():
         out, total, missing = search(rows, a.query, a.limit, a.per_board)
     else:
         out, total, missing = pick(rows, a.limit, a.per_board), len(rows), []

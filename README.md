@@ -74,12 +74,18 @@ Practice ads made with this skill. The brands are invented. Under each is the id
 ## What it does
 
 - **Starts from an idea.** It names the human truth, then writes directions that each use a different one of 29 idea engines.
+- **Checks ideas, not just pictures.** It tells you when a concept is already common in your category, even if it would look different.
+- **Spots AI slop.** It flags generic copy and template styling before you see them.
+- **Fits the brand's style.** It chooses from ten registers, from premium minimal to loud retail, meme-native and festive.
+- **Gets an independent review.** A panel of specialist reviewer agents judges the work without seeing the maker's reasoning.
 - **Knows what is overused.** A map of 78 categories and festivals lists the worn-out ideas to avoid.
 - **Searches real work.** 2,907 studied ads from Pinterest and Behance, stored as links and notes.
 - **Designs properly.** Layout, typography (including Hindi and other Indian scripts), light, colour and art direction guides.
 - **Recomposes each format.** 1080×1350, 1080×1080, 1080×1920 and 1920×1080, with Story and Reel safe zones.
 - **Checks its work.** Scripts measure contrast, text size, overlaps, cut-off text, missing fonts and similarity to the references.
-- **Remembers your jobs.** Your references and job log stay in your home folder, so updates don't erase them.
+- **Remembers each client.** Rules, feedback, rejected ideas and approved work carry over to the next job.
+- **Keeps campaigns consistent.** It checks type, logo, colour and margins across every piece and format.
+- **Hands over editable files.** Named layers for Figma and Photoshop, built from the approved design.
 
 ## How it works
 
@@ -109,6 +115,7 @@ A quick post skips most of the research. A critique or a resize runs only the st
 | [Examples](docs/examples.md) | Practice pieces with idea, medium and type |
 | [Scripts](docs/scripts.md) | What each script does, and which use the network |
 | [Research](docs/research.md) | Where the 2,907 references came from, and their limits |
+| [Benchmark](benchmark/protocol.md) | How to test it against work made without the skill, and the latest results |
 | [Changelog](CHANGELOG.md) | What changed in each version |
 
 The design guides are useful on their own, even without an AI agent:

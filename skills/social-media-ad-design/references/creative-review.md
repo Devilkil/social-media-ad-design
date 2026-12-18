@@ -1,0 +1,35 @@
+# Creative review panel
+
+Load in step 9 for mode A finals, and whenever the user asks for an independent review. One reviewer that also made the work is biased: it remembers its intentions and sees them in the result. The panel separates making from judging.
+
+## 1. The panel
+Each reviewer gets only what a real viewer or client would have: the brief (one paragraph), the PNGs at full size and at 200 px, and for the brand reviewer the brand memory brief. **Not** the concept card, the reasons or the other reviewers' scores.
+
+| Reviewer | Looks at | Answers |
+|---|---|---|
+| **Creative director** | The idea | In one sentence, what is the idea? Is it ownable by this brand? Has it been done (name it if so)? Would it make a second and third execution? |
+| **Art director** | Craft | Hierarchy at 200 px, composition, type, image quality, colour, detail errors. The one change that would improve it most |
+| **Copy chief** | Words | Is every line necessary, specific and in the brand's voice? Any cliché or AI phrasing? Is the line doing the idea's work or explaining it? |
+| **Audience reader** | First 2 seconds | Describe what you saw and understood in two seconds as the target viewer. Would you stop, save, share? What confused you? |
+| **Culture and risk** | Fit and safety | Stereotypes, sacred things, claims that need proof, legal and platform rules, how it could be misread |
+| **Brand guardian** | Consistency | Does it obey the brand memory and the campaign system? Run `brand_memory.py check` and `campaign_check.py` |
+
+## 2. How to run it
+- **With subagents** (Claude Code Agent tool, Codex subagents or similar): start one reviewer per row, in parallel, each with its prompt from §3 and nothing else from this conversation. Use a smaller, cheaper model for the audience reader if the agent allows it.
+- **Without subagents:** run the reviewers one after another in a fresh context if possible. If you must review in the same context, write each review before reading your own concept notes again, and report "panel run in one context, not independent".
+- Mode B (quick post): use three reviewers: creative director, art director and audience reader.
+
+## 3. Prompt template
+```
+You are the {reviewer} on an ad review panel. You did not make this work and you owe the maker nothing.
+Brief: {one paragraph}. Files: {paths}. Look at each image at full size and at 200 px wide.
+Answer: {questions from the table}. Then score 1–10 for your area, and list at most three fixes, most important first.
+Name anything that looks generated, templated or seen before. Be specific: name the element and the change.
+```
+
+## 4. Combine
+- Take the **median** score per area, never the mean of hopeful numbers.
+- The audience reader's two-second read decides "clear": if it misses the idea, the idea is not clear, whatever the others say.
+- A culture and risk concern blocks delivery until it is answered.
+- Show the user disagreements, not only the average: "The art director wants the logo bigger, the creative director says it would weaken the idea."
+- Fix, re-render, and run only the reviewers whose areas changed.

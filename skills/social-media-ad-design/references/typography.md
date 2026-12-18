@@ -52,6 +52,9 @@ At 1080px width (the asset), seen on a ~375pt phone (≈35% scale):
 - **Type × product:** behind, in front, on a baseline, replacing a letter, casting a believable shadow.
 Never as defaults: mixed typefaces, outlines, glows, gradient text, emoji, text on a path.
 
+## 5b. Type by register
+Premium minimal: one grotesk or a high-contrast serif, wide scale contrast. Loud retail: condensed heavy sans, numerals as large as the headline. Editorial: a text serif with a display cut, small caps, real captions. Vernacular: a regional display face or sign lettering with a clean partner. Meme-native: the platform's own UI type or handwriting, set as it really appears. Festive: one ornamental display face, everything else plain. Technical: a grotesk with tabular numerals, or a mono for data. Avoid defaulting to Inter, Poppins or Montserrat: they read as no decision unless the brand uses them.
+
 ## 6. HTML render implementation
 Load Google Fonts with `&display=block` so `render.py` (which waits for `document.fonts.ready`) captures the real face. Set `font-kerning:normal; text-rendering:geometricPrecision` on everything, display type at `line-height:.88; letter-spacing:-.04em`, labels at `letter-spacing:.12em; text-transform:uppercase`. Keep text as live text so it stays editable.
 

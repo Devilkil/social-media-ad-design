@@ -137,5 +137,77 @@ class Scripts(unittest.TestCase):
         self.assertIn("REPLICATION", r.stdout)
 
 
+class Intelligence(unittest.TestCase):
+    """The v1.1 checks: concept originality, AI slop, brand memory, campaign consistency, editable layers."""
+
+    def test_worn_concept_is_caught_and_fresh_one_passes(self):
+        r = run("concept_check.py", "--category", "coffee", "--json", "A cup of coffee drawn as a battery charging up",
+                "A night-shift nurse's mug, chipped, with tally marks of every patient she sat with")
+        res = json.loads(r.stdout)["results"]
+        self.assertEqual(res[0]["verdict"], "WORN")
+        self.assertEqual(res[1]["verdict"], "FRESH")
+        self.assertEqual(r.returncode, 1)
+
+    def test_similar_directions_are_flagged(self):
+        r = run("concept_check.py", "--json", "A tired runner's shoes asleep in a bed after the marathon",
+                "Running shoes tucked into bed asleep after a marathon", "A receipt listing every excuse not to run")
+        res = json.loads(r.stdout)["results"]
+        self.assertIn(2, res[0]["too_close_to_directions"])
+        self.assertEqual(res[2]["too_close_to_directions"], [])
+
+    def test_slop(self):
+        self.assertEqual(run("slop_check.py", "--text", "Elevate your mornings. Where taste meets tradition!").returncode, 1)
+        self.assertEqual(run("slop_check.py", "--text", "Yes, it stains. Real kokum does.").returncode, 0)
+        html = T / "slop.html"
+        html.write_text("<style>body{font-family:Poppins;background:linear-gradient(135deg,#6366f1,#a855f7)}"
+                        ".c{backdrop-filter:blur(9px)}</style><h1>Unlock the future</h1>", encoding="utf-8")
+        out = json.loads(run("slop_check.py", html, "--json").stdout)[0]
+        self.assertEqual(out["verdict"], "GENERIC")
+        self.assertEqual(run("slop_check.py", SKILL / "templates" / "ad-canvas.html").returncode, 0)
+
+    def _layout(self, name, head_font, logo_x, text="Big idea", fmt=(1080, 1350)):
+        L = {"canvas": {"w": fmt[0], "h": fmt[1]}, "format": f"{fmt[0]}x{fmt[1]}", "images": [], "elements": [
+            {"kind": "text", "role": "headline", "text": text, "font_family": head_font, "font_size": 120,
+             "color": "rgba(20, 20, 20, 1)", "box": {"x": 80, "y": 80, "w": 700, "h": 140}, "font_weight": "700"},
+            {"kind": "text", "role": "logo", "text": "Zebra", "font_family": "Inter", "font_size": 40,
+             "color": "rgba(20, 20, 20, 1)", "box": {"x": logo_x, "y": 1200, "w": 160, "h": 50}, "font_weight": "700"}]}
+        p = T / f"{name}.layout.json"
+        p.write_text(json.dumps(L), encoding="utf-8")
+        return p
+
+    def test_campaign_consistency(self):
+        a, b = self._layout("a", "Fraunces", 80), self._layout("b", "Fraunces", 80)
+        self.assertEqual(run("campaign_check.py", a, b).returncode, 0)
+        c = self._layout("c", "Poppins", 840)
+        r = run("campaign_check.py", a, b, c)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("headline face", r.stdout)
+
+    def test_brand_memory_round_trip(self):
+        run("brand_memory.py", "init", "Zebra Co", "--colours", "#141414,#ffffff", "--fonts", "Fraunces,Inter", "--avoid", "elevate")
+        run("brand_memory.py", "feedback", "Zebra Co", "Too playful", "--verdict", "reject", "--tags", "tone")
+        run("brand_memory.py", "feedback", "Zebra Co", "Still too playful", "--verdict", "reject", "--tags", "tone")
+        brief = run("brand_memory.py", "brief", "Zebra Co").stdout
+        self.assertIn("Too playful", brief)
+        self.assertIn("Raised more than once: tone", brief)
+        self.assertEqual(run("brand_memory.py", "check", "Zebra Co", self._layout("ok", "Fraunces", 80)).returncode, 0)
+        bad = self._layout("bad", "Comic Neue", 80, text="Elevate your stripes")
+        r = run("brand_memory.py", "check", "Zebra Co", bad)
+        self.assertEqual(r.returncode, 1)
+        self.assertIn("banned word", r.stdout)
+        self.assertTrue((T / "home" / "brands" / "zebra-co.json").exists())
+
+    def test_layer_spec(self):
+        p = self._layout("spec", "Fraunces", 80)
+        spec = json.loads(run("layer_spec.py", p).stdout)
+        self.assertEqual([l["name"] for l in spec["layers"]], ["headline / Big idea", "logo / Zebra"])
+        jsx = run("layer_spec.py", p, "--script", "photoshop").stdout
+        self.assertIn("LayerKind.TEXT", jsx)
+
+    def test_search_by_meaning(self):
+        r = run("pin_search.py", "--like", "waiting for a late bus in the rain", "--limit", 5)
+        self.assertIn("pinterest.com/pin/", r.stdout, r.stderr)
+
+
 if __name__ == "__main__":
     unittest.main()
